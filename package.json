@@ -1,0 +1,20 @@
+{
+  "name": "pulse-coach",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "dev:cf": "wrangler dev",
+    "deploy:cf": "wrangler deploy",
+    "test": "node test/coach.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

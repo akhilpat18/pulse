@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulse – AI fitness coach</title>
+<!-- v3: survey start guarded -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0c0f14;--pan:#151a22;--pan2:#1d2430;--line:#283040;--tx:#eef2f7;--dim:#8f9aac;--ac:#ff4f6a;--ice:#9ad7ff;--ok:#5be3a0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0f14}}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f5f9;--pan:#fff;--pan2:#e9edf4;--line:#d5dbe6;--tx:#12161d;--dim:#5d6878;--ice:#1f78b4;--ok:#138a58;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:Figtree,system-ui,sans-serif;font-size:16px;line-height:1.45}
+body{background:radial-gradient(70vmax 50vmax at 100% -10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 60%),radial-gradient(60vmax 50vmax at -20% 30%,color-mix(in srgb,var(--ice) 16%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;margin:0;font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.08}
+h2{font-size:1.15rem}h3{font-size:.95rem}
+main{max-width:640px;margin:0 auto;padding:20px 18px 130px}
+p{margin:.4em 0}.dim{color:var(--dim)}.sm{font-size:.85rem}
+.card{background:color-mix(in srgb,var(--pan) 88%,transparent);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;backdrop-filter:blur(10px)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.btn{background:var(--ac);color:#fff;font-weight:700;padding:13px 20px;border-radius:999px;min-height:48px}
+.btn.ghost{background:var(--pan2);color:var(--tx)}
+.btn.sm{min-height:38px;padding:8px 14px;font-size:.85rem}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.grow{flex:1}
+.chip{background:var(--pan2);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:.88rem;min-height:38px}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+input[type=text]{width:100%;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:13px 18px;min-height:48px;outline:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:5}
+nav .in{display:flex;gap:2px;background:color-mix(in srgb,var(--pan) 82%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;padding:6px;width:100%;max-width:520px}
+nav button{flex:1;background:none;color:var(--dim);padding:8px 2px;border-radius:999px;font-size:.68rem;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+nav button.on{background:var(--tx);color:var(--bg)}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.log{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.b{max-width:88%;padding:11px 15px;border-radius:20px;white-space:pre-wrap;word-wrap:break-word}
+.b.user{align-self:flex-end;background:var(--ac);color:#fff;border-bottom-right-radius:6px}
+.b.assistant{align-self:flex-start;background:var(--pan2);border-bottom-left-radius:6px}
+.composer{position:sticky;bottom:92px;display:flex;gap:8px;padding:8px 0}
+.big{font-family:Unbounded,sans-serif;font-size:3.4rem;line-height:1;letter-spacing:-.04em}
+.bar{height:8px;border-radius:9px;background:var(--pan2);overflow:hidden}.bar i{display:block;height:100%;background:var(--ice);border-radius:9px}
+.dots{display:flex;gap:6px}.dots span{width:22px;height:22px;border-radius:8px;background:var(--pan2);display:grid;place-items:center;font-size:.6rem;color:var(--dim)}
+.dots span.f{background:var(--ok);color:#06150d}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none;flex:none;color:#06150d}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.ex{border-top:1px solid var(--line);padding:12px 0}.ex:first-child{border:0}
+.tag{display:inline-block;font-size:.75rem;padding:3px 10px;border-radius:99px;background:var(--pan2)}
+.tag.notable{background:color-mix(in srgb,var(--ac) 30%,transparent)}.tag.mild{background:color-mix(in srgb,#ffd166 30%,transparent)}.tag.ok{background:color-mix(in srgb,var(--ok) 30%,transparent)}
+.hist{display:flex;align-items:flex-end;gap:5px;height:70px}.hist i{flex:1;background:var(--ice);border-radius:5px 5px 2px 2px;min-height:4px}
+#cam{position:fixed;inset:0;background:#000;z-index:20;display:none;color:#fff}
+#cam.on{display:block}
+#vid{width:100%;height:100%;object-fit:cover}
+#guide{position:absolute;inset:0;pointer-events:none}
+.camtop{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 40px;background:linear-gradient(#000a,transparent)}
+.cambot{position:absolute;bottom:0;left:0;right:0;padding:40px 18px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000b);display:flex;justify-content:space-around;align-items:center}
+#shut{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #fff5;background-clip:padding-box}
+.cbtn{background:#fff2;color:#fff;border-radius:999px;padding:12px 18px;backdrop-filter:blur(8px)}
+#cd{position:absolute;inset:0;display:grid;place-items:center;font:700 9rem Unbounded,sans-serif;color:#fff;text-shadow:0 4px 30px #000a;pointer-events:none}
+#camErr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:#000}
+.think{display:inline-block;animation:p 1s infinite alternate}@keyframes p{to{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.think{animation:none}}
+.err{color:var(--ac);font-size:.9rem}
+main{position:relative;z-index:1}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 45%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 85% at 50% 45%,#000 55%,transparent 100%)}
+body.in nav,body.in main,body.sv nav,body.sv main{visibility:hidden}
+#web{position:fixed;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;opacity:0;transition:opacity .6s}
+body.in #web,body.sv #web{opacity:1}
+#cloud{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s}
+body:not(.in):not(.sv) #cloud.ok{opacity:1}
+body:not(.in):not(.sv) #cloud.ok~#fx{opacity:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s}
+body:not(.in):not(.sv) #fx{opacity:1}
+body:not(.in):not(.sv) #bg{opacity:0;transition:opacity .6s}
+:root[data-theme="light"]{--bg:#f3f5f9;--pan:#fff;--pan2:#e9edf4;--line:#d5dbe6;--tx:#12161d;--dim:#5d6878;--ice:#1f78b4;--ok:#138a58;color-scheme:light}
+body.in .theme-switch,body.sv .theme-switch{visibility:hidden}
+.theme-switch{--toggle-size:15px;--container-width:5.625em;--container-height:2.5em;--container-radius:6.25em;--container-light-bg:#3D7EAE;--container-night-bg:#1D1F2C;--circle-container-diameter:3.375em;--sun-moon-diameter:2.125em;--sun-bg:#ECCA2F;--moon-bg:#C4C9D1;--spot-color:#959DB1;--circle-container-offset:calc((var(--circle-container-diameter) - var(--container-height)) / 2 * -1);--stars-color:#fff;--clouds-color:#F3FDFF;--back-clouds-color:#AACADF;--transition:.5s cubic-bezier(0,-0.02,0.4,1.25);--circle-transition:.3s cubic-bezier(0,-0.02,0.35,1.17);position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:6;display:block;opacity:.42;filter:saturate(.55);transition:opacity .3s,filter .3s}
+.theme-switch:hover,.theme-switch:focus-within{opacity:1;filter:none}
+.theme-switch,.theme-switch *,.theme-switch *::before,.theme-switch *::after{box-sizing:border-box;margin:0;padding:0;font-size:var(--toggle-size)}
+.theme-switch__container{width:var(--container-width);height:var(--container-height);background-color:var(--container-light-bg);border-radius:var(--container-radius);overflow:hidden;cursor:pointer;box-shadow:none;border:1px solid color-mix(in srgb,var(--tx) 12%,transparent);transition:var(--transition);position:relative}
+.theme-switch__container::before{content:"";position:absolute;z-index:1;inset:0;box-shadow:0 .03em .1em rgba(0,0,0,.12) inset;border-radius:var(--container-radius)}
+.theme-switch__checkbox{position:absolute;opacity:0;pointer-events:none}
+.theme-switch__checkbox:focus-visible+.theme-switch__container{outline:2px solid var(--ac);outline-offset:3px}
+.theme-switch__circle-container{width:var(--circle-container-diameter);height:var(--circle-container-diameter);background-color:rgba(255,255,255,.1);position:absolute;left:var(--circle-container-offset);top:var(--circle-container-offset);border-radius:var(--container-radius);box-shadow:inset 0 0 0 3.375em rgba(255,255,255,.1),inset 0 0 0 3.375em rgba(255,255,255,.1),0 0 0 .625em rgba(255,255,255,.1),0 0 0 1.25em rgba(255,255,255,.1);display:flex;transition:var(--circle-transition);pointer-events:none}
+.theme-switch__sun-moon-container{pointer-events:auto;position:relative;z-index:2;width:var(--sun-moon-diameter);height:var(--sun-moon-diameter);margin:auto;border-radius:var(--container-radius);background-color:var(--sun-bg);box-shadow:.062em .062em .062em 0 rgba(254,255,239,.61) inset,0 -.062em .062em 0 #a1872a inset;filter:drop-shadow(.062em .125em .125em rgba(0,0,0,.25)) drop-shadow(0 .062em .125em rgba(0,0,0,.25));overflow:hidden;transition:var(--transition)}
+.theme-switch__moon{transform:translateX(100%);width:100%;height:100%;background-color:var(--moon-bg);border-radius:inherit;box-shadow:.062em .062em .062em 0 rgba(254,255,239,.61) inset,0 -.062em .062em 0 #969696 inset;transition:var(--transition);position:relative}
+.theme-switch__spot{position:absolute;top:.75em;left:.312em;width:.75em;height:.75em;border-radius:var(--container-radius);background-color:var(--spot-color);box-shadow:0 .0312em .062em rgba(0,0,0,.25) inset}
+.theme-switch__spot:nth-of-type(2){width:.375em;height:.375em;top:.937em;left:1.375em}
+.theme-switch__spot:nth-last-of-type(3){width:.25em;height:.25em;top:.312em;left:.812em}
+.theme-switch__clouds{width:1.25em;height:1.25em;background-color:var(--clouds-color);border-radius:var(--container-radius);position:absolute;bottom:-.625em;left:.312em;box-shadow:.937em .312em var(--clouds-color),-.312em -.312em var(--back-clouds-color),1.437em .375em var(--clouds-color),.5em -.125em var(--back-clouds-color),2.187em 0 var(--clouds-color),1.25em -.062em var(--back-clouds-color),2.937em .312em var(--clouds-color),2em -.312em var(--back-clouds-color),3.625em -.062em var(--clouds-color),2.625em 0 var(--back-clouds-color),4.5em -.312em var(--clouds-color),3.375em -.437em var(--back-clouds-color),4.625em -1.75em 0 .437em var(--clouds-color),4em -.625em var(--back-clouds-color),4.125em -2.125em 0 .437em var(--back-clouds-color);transition:.5s cubic-bezier(0,-0.02,0.4,1.25)}
+.theme-switch__stars-container{position:absolute;color:var(--stars-color);top:-100%;left:.312em;width:2.75em;height:auto;transition:var(--transition)}
+.theme-switch__checkbox:checked+.theme-switch__container{background-color:var(--container-night-bg)}
+.theme-switch__checkbox:checked+.theme-switch__container .theme-switch__circle-container{left:calc(100% - var(--circle-container-offset) - var(--circle-container-diameter))}
+.theme-switch__checkbox:checked+.theme-switch__container .theme-switch__circle-container:hover{left:calc(100% - var(--circle-container-offset) - var(--circle-container-diameter) - .187em)}
+.theme-switch__circle-container:hover{left:calc(var(--circle-container-offset) + .187em)}
+.theme-switch__checkbox:checked+.theme-switch__container .theme-switch__moon{transform:translate(0)}
+.theme-switch__checkbox:checked+.theme-switch__container .theme-switch__clouds{bottom:-4.062em}
+.theme-switch__checkbox:checked+.theme-switch__container .theme-switch__stars-container{top:50%;transform:translateY(-50%)}
+
+#survey{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:15;overflow:hidden;color:#eef2f7;display:none;background:linear-gradient(180deg,rgba(12,15,20,.5),rgba(12,15,20,.78))}
+body.sv #survey{display:block}
+.svin{height:100%;width:100%;display:flex;flex-direction:column;gap:14px;padding:calc(18px + env(safe-area-inset-top,0px)) clamp(16px,4vw,48px) calc(18px + env(safe-area-inset-bottom,0px))}
+.svin>h1{font-size:clamp(1.3rem,4.6vw,2rem);line-height:1.2;flex:none}
+.svin>p{flex:none;margin:0}
+.svp{flex:none;height:4px;background:rgba(255,255,255,.18);border-radius:4px}.svp i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .3s}
+.svo{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--m,2),1fr);grid-auto-rows:minmax(60px,84px);align-content:center;gap:10px}
+@media(max-width:759px){.svo button:last-child:nth-child(odd):not(:only-child){grid-column:1/-1}}
+@media(min-width:760px){.svo{grid-template-columns:repeat(var(--c,3),1fr)}}
+.svo button{border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px);font-weight:600;font-size:clamp(.95rem,3vw,1.15rem);padding:12px;color:#fff;min-height:56px}
+.svo button.on{background:#fff;color:#0c0f14;border-color:#fff}
+.svo.sx{flex:none;grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:50px;align-content:start}
+.svo.sx button{font-size:.95rem;font-weight:500;border-radius:18px}
+.svn{flex:none;display:flex;gap:10px}.svn .btn{min-height:56px}.svn .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+.svf{flex:1;min-height:0;display:flex;align-items:center}
+#survey{font-family:'DM Sans',system-ui,sans-serif}
+#survey h1,#survey .svc b,#survey .svr b,#survey .svo button{font-family:'Bricolage Grotesque','DM Sans',system-ui,sans-serif}
+#survey h1{font-weight:800;letter-spacing:-.02em}
+#survey .svi{font-family:inherit;width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:14px 16px;color:#fff;font-size:1.1rem;min-height:56px;outline:0;backdrop-filter:blur(10px)}
+#survey .svi::placeholder{color:rgba(255,255,255,.55)}#survey .svi:focus-visible{border-color:#fff}
+#survey .svi.big{flex:none;min-height:84px;font-size:clamp(1.5rem,6vw,2.4rem);text-align:center;font-weight:700}
+.svs{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(64px,84px);align-content:center;gap:10px}
+@media(min-width:760px){.svs{grid-template-columns:repeat(3,1fr)}}
+#survey .svs .svi{height:100%;text-align:center;font-size:clamp(1.3rem,5vw,2rem);font-weight:700}
+.svsum{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.svr{flex:none;min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid rgba(255,255,255,.2);font-size:clamp(.95rem,3vw,1.15rem)}
+.svc{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;gap:10px;width:100%;max-width:640px;align-self:center;overflow-y:auto}
+.svc button{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px);color:#fff;min-height:80px;flex:none;transition:background .2s,color .2s}
+.svc .em{font-size:2rem;line-height:1}.svc b{display:block;font-size:1.08rem;font-weight:700}.svc small{display:block;font-size:.88rem;opacity:.75;margin-top:3px;line-height:1.35}
+.svc button.on{background:#fff;color:#0c0f14;border-color:#fff}
+.svk{flex:none;background:none;color:#fff;opacity:.75;text-decoration:underline;padding:8px;min-height:44px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:16;overflow-y:auto;overflow-x:hidden;color:#eef2f7;display:none;background:linear-gradient(180deg,rgba(12,15,20,.3),rgba(12,15,20,.62));overscroll-behavior:contain;scroll-behavior:smooth}
+#intro.lenis-on{scroll-behavior:auto}
+body.in #intro{display:block}
+.sec{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:calc(70px + env(safe-area-inset-top,0px)) clamp(20px,6vw,80px) 70px;max-width:1100px;margin:0 auto}
+.sec h2{font-size:clamp(2.2rem,9vw,5rem);line-height:1.02}
+.sec p{font-size:clamp(1.05rem,3.6vw,1.4rem);max-width:36em;margin:0;opacity:.88}
+.hero h1{font-size:clamp(4.5rem,26vw,12rem);line-height:.9;letter-spacing:-.05em}
+.cue{font-size:.9rem!important;opacity:.7!important}
+.ipbar{position:fixed;top:0;left:0;height:3px;background:#fff;z-index:17;width:0}
+.iskip{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:17;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:10px 16px;backdrop-filter:blur(8px);min-height:44px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}#intro{scroll-behavior:auto}}
+.split{display:grid;gap:28px;align-items:center}
+@media(min-width:800px){.split{grid-template-columns:1.1fr .9fr}}
+.feat{display:grid;gap:0;margin-top:8px;max-width:40em}.feat div{border-top:1px solid rgba(255,255,255,.25);padding:14px 0;font-size:clamp(1.05rem,3.6vw,1.4rem)}
+.rv.g{transition:none}
+.hero h1.rise{animation:rise 1s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:.9rem}
+.cta{align-self:flex-start;font-size:1.2rem;padding:18px 32px;min-height:60px}
+.cc,.cc *{cursor:none!important}.cc input{cursor:text!important}
+#cur,#cdot{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;background:transparent;--cc:#fff;--cx:rgba(10,14,20,.35)}
+html[data-theme="light"] body:not(.in):not(.sv) #cur,html[data-theme="light"] body:not(.in):not(.sv) #cdot{--cc:#10141c;--cx:rgba(255,255,255,.55)}
+#cur{width:40px;height:40px;margin:-20px 0 0 -20px;border:1.5px solid var(--cc);box-shadow:0 0 0 1px var(--cx);transition:border-color .3s,width .25s,height .25s,margin .25s,background .25s,opacity .25s}
+#cdot{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--cc);box-shadow:0 0 0 1px var(--cx);transition:opacity .25s}
+.cc.cshow #cur,.cc.cshow #cdot{opacity:1}
+.cc.chov #cur{width:68px;height:68px;margin:-34px 0 0 -34px;background:color-mix(in srgb,var(--cc) 18%,transparent)}
+.cc.cdown #cur{width:28px;height:28px;margin:-14px 0 0 -14px}
+.cc.cin #cur{opacity:0!important}
+.ecg{position:absolute;left:0;right:0;bottom:10%;width:100%;height:120px;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 96%,transparent)}
+.hero{position:relative}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.wi{display:inline-block}
+.chatm{display:flex;flex-direction:column;gap:10px;width:min(380px,100%);justify-self:center}
+.bb{padding:11px 15px;border-radius:20px;max-width:86%;font-size:.98rem;line-height:1.4}
+.bb.u{align-self:flex-end;background:#ff4f6a;color:#fff;border-bottom-right-radius:6px}
+.bb.c{align-self:flex-start;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);border-bottom-left-radius:6px}
+.phonewrap{position:relative;justify-self:center;padding:0 40px}
+.phone{position:relative;width:min(230px,56vw);aspect-ratio:9/17;border:3px solid rgba(255,255,255,.35);border-radius:34px;background:radial-gradient(circle at 50% 42%,rgba(255,79,106,.3),rgba(0,0,0,.65));overflow:hidden}
+.phone .cn{position:absolute;width:26px;height:26px;border:3px solid #fff}
+.cn.a{top:18px;left:18px;border-right:0;border-bottom:0;border-top-left-radius:8px}.cn.b{top:18px;right:18px;border-left:0;border-bottom:0;border-top-right-radius:8px}.cn.c{bottom:18px;left:18px;border-right:0;border-top:0;border-bottom-left-radius:8px}.cn.d{bottom:18px;right:18px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.phone .scan{position:absolute;left:14px;right:14px;height:3px;background:linear-gradient(90deg,transparent,#9ad7ff,transparent);box-shadow:0 0 18px #9ad7ff;animation:scan 2.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:14%}to{top:84%}}
+.phone svg{position:absolute;inset:0;margin:auto;width:72%;height:auto}
+.ft{position:absolute;background:#fff;color:#0c0f14;border-radius:99px;padding:6px 12px;font-size:.85rem;font-weight:600;white-space:nowrap;animation:flt 3s ease-in-out infinite alternate}
+.ft.t1{top:12%;right:0}.ft.t2{top:46%;left:0;animation-delay:-1s}.ft.t3{bottom:10%;right:4px;animation-delay:-2s}
+@keyframes flt{to{transform:translateY(-8px)}}
+.band{overflow:hidden;white-space:nowrap;padding:24px 0}
+.bt{display:inline-block;font:700 clamp(3rem,13vw,8.5rem)/1 Unbounded,sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.5);letter-spacing:-.03em}
+.ring{width:min(240px,62vw);display:block;margin:0 auto}
+.steps{position:relative;padding-left:56px}
+.steps>div{border-top:0;padding:18px 0;position:relative}
+.stepline{position:absolute;left:19px;top:34px;bottom:34px;width:2px;background:rgba(255,255,255,.2)}.stepline i{display:block;width:100%;height:100%;background:#fff;transform-origin:top}
+.sn{position:absolute;left:-56px;top:12px;width:40px;height:40px;border-radius:50%;background:#fff;color:#0c0f14;display:grid;place-items:center;font-weight:700}
+.lock{width:64px;height:68px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round}
+.rot{font:700 clamp(1.3rem,5vw,2.2rem)/1.2 Unbounded,sans-serif!important;opacity:1!important}
+.rw{display:inline-block;height:1.25em;overflow:hidden;vertical-align:bottom;color:#ff4f6a}
+.ri{display:block}.ri>span{display:block;height:1.25em;line-height:1.25}
+.manifesto{font:700 clamp(1.6rem,6.4vw,3.2rem)/1.2 Unbounded,sans-serif!important;max-width:20em!important;opacity:1!important}
+.band.rev .bt.fill{color:#fff;-webkit-text-stroke:0;opacity:.9}
+.demos{display:grid;gap:16px;max-width:760px}
+.demo{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:20px;backdrop-filter:blur(10px)}
+.demo h3{font:700 1.05rem/1.3 Unbounded,sans-serif;margin:0 0 6px}.demo p{font-size:.98rem!important;opacity:.8}
+.wk{margin-top:10px}.wk>div{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.15)}.wk em{margin-left:auto;font-style:normal;opacity:.7}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;flex:none}
+.ck svg{width:16px;height:16px;fill:none;stroke:#5be3a0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ck path{stroke-dasharray:1;stroke-dashoffset:0}
+.mk{font:700 1.7rem/1 Unbounded,sans-serif;margin-top:12px}.mk small{font:400 .85rem Figtree,sans-serif;opacity:.7}
+.mb{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;font-size:.9rem;margin-top:10px}
+.mb u{display:block;height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden;text-decoration:none}.mb i{display:block;height:100%;width:var(--w);background:#9ad7ff;border-radius:8px;transform-origin:left}
+.hd{display:flex;gap:8px;margin-top:12px}.hd span{width:36px;height:36px;border-radius:11px;background:#5be3a0;color:#06150d;display:grid;place-items:center;font-size:.82rem;font-weight:700}.hd span.miss{background:rgba(255,255,255,.14);color:#fff}
+.stk{margin-top:12px;font-size:1.05rem}
+.cta-sec{position:relative;overflow:hidden}.cta-sec>*:not(.cta-bg){position:relative;z-index:1}
+.cta-bg{position:absolute!important;inset:0;margin:auto;width:clamp(340px,96vmin,760px);height:clamp(340px,96vmin,760px);border-radius:50%;background:radial-gradient(circle,rgba(255,79,106,.6) 0%,rgba(255,79,106,.38) 32%,rgba(255,79,106,.14) 55%,rgba(255,79,106,0) 70%);filter:blur(6px);pointer-events:none}
+.cta-sec{align-items:center;text-align:center}.cta-sec h2,.cta-sec p{opacity:1!important;color:#fff}.cta-sec p{margin-left:auto;margin-right:auto;max-width:17em}
+.cta-sec .btn{background:#fff;color:#0c0f14;align-self:center;animation:ringw 2s ease-out infinite}
+@keyframes vib{0%,100%{translate:0 0;rotate:0deg}20%{translate:-1.5px .8px;rotate:-.6deg}40%{translate:1.5px -.8px;rotate:.6deg}60%{translate:-1.2px -1.2px;rotate:-.5deg}80%{translate:1.2px 1.2px;rotate:.5deg}}
+.cta-sec .btn:hover,.cta-sec .btn:focus-visible{animation:ringw 2s ease-out infinite,vib .42s linear infinite}
+@media(prefers-reduced-motion:reduce){.cta-sec .btn:hover,.cta-sec .btn:focus-visible{animation:none}}
+@keyframes ringw{0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+.cta{animation:ringp 2s ease-out infinite}
+@keyframes ringp{0%{box-shadow:0 0 0 0 rgba(255,79,106,.55)}100%{box-shadow:0 0 0 22px rgba(255,79,106,0)}}
+@media(prefers-reduced-motion:reduce){.ft,.phone .scan,.cta{animation:none}}
+</style>
+</head>
+<body class="in">
+<div id="bg" aria-hidden="true"></div>
+<div id="cur" aria-hidden="true"></div><div id="cdot" aria-hidden="true"></div>
+<div class="ipbar" id="ipbar"></div>
+<button class="iskip" id="iskip" data-in="skip" style="display:none">Skip intro</button>
+<div id="intro" aria-label="About Pulse"><div id="introc">
+ <section class="sec hero"><canvas class="ecg" aria-hidden="true"></canvas><h1>Pulse</h1><p class="rv rot">Your coach for <span class="rw"><span class="ri"><span>training</span><span>eating</span><span>posture</span><span>habits</span><span>training</span></span></span></p><p class="rv" style="font-size:clamp(1.15rem,4.4vw,1.9rem);opacity:1">An AI fitness coach that lives in your browser. It builds your workouts, watches your form through your camera, scores your posture, logs your meals and keeps your habits on track.</p><p class="rv cue">Scroll to see how it works</p></section>
+ <section class="sec"><p class="manifesto" id="mf">Most fitness apps just count. Pulse watches your form, listens to your day and adjusts the plan.</p></section>
+ <section class="sec"><div class="split"><div><h2 class="rv">Ask it anything.</h2><p class="rv">Chat with a coach that already knows your goal, your equipment, your schedule and what you are working around. Ask for a plan for today, a quick desk stretch, or why your legs are sore.</p><p class="rv">It answers in the tone you pick, from tough love to calm and scientific, and keeps replies short enough to use mid-workout.</p></div>
+ <div class="chatm"><div class="bb u">Why are my legs so sore?</div><div class="bb c">That’s normal after yesterday’s squats. Walk for 10 minutes and stretch tonight.</div><div class="bb u">Plan my day</div><div class="bb c">Morning: your 30-minute dumbbell session. Evening: log your meals and stretch.</div></div></div></section>
+ <section class="sec"><div class="split"><div><h2 class="rv">Show it your form.</h2><p class="rv">Prop up your phone, get into position and tap capture. A five-second countdown gives you time to step back into frame.</p><p class="rv">Your coach looks at the frame and tells you what looked good, what to fix and one cue to try on your next set. It works on any exercise in your workout.</p></div>
+ <div class="phonewrap"><div class="phone"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><div class="scan"></div><svg viewBox="0 0 120 60" aria-hidden="true"><g fill="#fff"><rect x="8" y="28" width="104" height="4" rx="2"/><rect x="18" y="8" width="8" height="44" rx="3"/><rect x="29" y="15" width="6" height="30" rx="3"/><rect x="94" y="8" width="8" height="44" rx="3"/><rect x="85" y="15" width="6" height="30" rx="3"/></g></svg></div>
+ <span class="ft t1">Knees out</span><span class="ft t2">Back neutral</span><span class="ft t3">Good depth</span></div></div></section>
+ <div class="band" aria-hidden="true"><div class="bt">Train · Track · Improve · Train · Track · Improve</div></div>
+ <section class="sec"><div class="split"><div><h2 class="rv">Posture, scored.</h2><p class="rv">Stand side-on, about two metres from your phone, and tap capture. Pulse checks your head and neck, shoulders, upper back, hips and knees, then scores you from 0 to 100.</p><p class="rv">You also get a list of exactly what to fix and three small changes to try today. Scan again next week and the trend shows whether it is working.</p></div>
+ <div><svg class="ring" viewBox="0 0 200 200" role="img" aria-label="Example posture score of 82"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/><circle class="ringp" cx="100" cy="100" r="80" pathLength="100" fill="none" stroke="#ff4f6a" stroke-width="14" stroke-linecap="round" style="stroke-dasharray:100;stroke-dashoffset:18" transform="rotate(-90 100 100)"/><text id="score" x="100" y="112" text-anchor="middle" fill="#fff" font-family="Unbounded,sans-serif" font-size="46" font-weight="700">82</text><text x="100" y="136" text-anchor="middle" fill="#fff" fill-opacity=".7" font-size="12">posture score</text></svg><div class="chips"><span>Head forward: mild</span><span>Shoulders level: ok</span></div></div></div></section>
+ <div class="band rev" aria-hidden="true"><div class="bt fill">Strength · Mobility · Endurance · Strength · Mobility</div></div>
+ <section class="sec"><h2 class="rv">Everything else you need.</h2><div class="demos">
+  <div class="demo" id="dm1"><h3>Workouts built around you</h3><p>Tell it your equipment, how long you have and what hurts. You get sets, reps, rest and a form cue for every exercise, plus a rest timer.</p><div class="wk"><div><i class="ck"><svg viewBox="0 0 20 20"><path pathLength="1" d="M4 10.5l4 4 8-9"/></svg></i><span>Goblet squat</span><em>3 × 10</em></div><div><i class="ck"><svg viewBox="0 0 20 20"><path pathLength="1" d="M4 10.5l4 4 8-9"/></svg></i><span>Push-up</span><em>3 × 12</em></div><div><i class="ck"><svg viewBox="0 0 20 20"><path pathLength="1" d="M4 10.5l4 4 8-9"/></svg></i><span>Dumbbell row</span><em>3 × 10</em></div></div></div>
+  <div class="demo" id="dm2"><h3>Meals logged in seconds</h3><p>Type what you ate or snap a photo. Pulse estimates calories, protein, carbs and fat against a daily target set from your own numbers.</p><div class="mk"><span id="kc">1840</span> <small>of 2100 kcal</small></div><div class="mb"><span>Protein</span><u><i style="--w:82%"></i></u></div><div class="mb"><span>Carbs</span><u><i style="--w:64%"></i></u></div><div class="mb"><span>Fat</span><u><i style="--w:48%"></i></u></div></div>
+  <div class="demo" id="dm3"><h3>Habits tracked daily</h3><p>Tick off water, walking or stretching. Streaks and a seven-day view show whether you are staying consistent.</p><div class="hd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span class="miss">S</span></div><div class="stk">🔥 <b id="stk">6</b> day streak</div></div>
+ </div></section>
+ <section class="sec"><h2 class="rv">How it works.</h2><div class="feat steps"><span class="stepline"><i></i></span><div><b class="sn">1</b>Answer a few questions about your goals, body and schedule.</div><div><b class="sn">2</b>Get your plan: a calorie target, workouts and starter habits.</div><div><b class="sn">3</b>Train with your camera and coach, then adjust as you progress.</div></div></section>
+ <section class="sec"><svg class="lock" viewBox="0 0 48 52" aria-hidden="true"><path class="shk" d="M15 22V15a9 9 0 0118 0v7"/><rect x="9" y="22" width="30" height="24" rx="6" fill="rgba(255,255,255,.15)"/></svg><h2 class="rv">Your photos stay yours.</h2><p class="rv">A camera frame is only sent to the coach when you tap capture, and nothing is recorded. Your profile, meals and habits stay in this browser.</p><p class="rv">Pulse is coaching, not medical advice. If something hurts, see a professional.</p></section>
+ <section class="sec cta-sec"><div class="cta-bg" aria-hidden="true"></div><h2 class="rv">Let’s build yours.</h2><p class="rv">About a dozen quick questions, then your coach starts with a plan made for you.</p><button class="btn cta rv" data-in="start">Start my plan</button></section>
+</div></div>
+<div id="survey" role="dialog" aria-label="Welcome survey"></div>
+<main id="main"></main>
+<canvas id="web" aria-hidden="true"></canvas><canvas id="cloud" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
+<label class="theme-switch" title="Light / dark mode"><input type="checkbox" class="theme-switch__checkbox" id="themeT" aria-label="Dark mode" checked><div class="theme-switch__container"><div class="theme-switch__clouds"></div><div class="theme-switch__stars-container"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM0 36.3545C1.11136 36.2995 2.05513 35.8503 2.83131 35.0069C3.6075 34.1635 3.99559 33.1642 3.99559 32C3.99559 33.1642 4.38368 34.1635 5.15987 35.0069C5.93605 35.8503 6.87982 36.2903 8 36.3545C7.26792 36.3911 6.59757 36.602 5.98015 37.0053C5.37155 37.3995 4.88644 37.9312 4.52481 38.5913C4.172 39.2513 3.99559 39.9572 3.99559 40.7273C3.99559 39.563 3.6075 38.5546 2.83131 37.7112C2.05513 36.8587 1.11136 36.4095 0 36.3545ZM56.8313 24.0069C56.0551 24.8503 55.1114 25.2995 54 25.3545C55.1114 25.4095 56.0551 25.8587 56.8313 26.7112C57.6075 27.5546 57.9956 28.563 57.9956 29.7273C57.9956 28.9572 58.172 28.2513 58.5248 27.5913C58.8864 26.9312 59.3716 26.3995 59.9802 26.0053C60.5976 25.602 61.2679 25.3911 62 25.3545C60.8798 25.2903 59.9361 24.8503 59.1599 24.0069C58.3837 23.1635 57.9956 22.1642 57.9956 21C57.9956 22.1642 57.6075 23.1635 56.8313 24.0069ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545ZM136 36.3545C137.111 36.2995 138.055 35.8503 138.831 35.0069C139.607 34.1635 139.996 33.1642 139.996 32C139.996 33.1642 140.384 34.1635 141.16 35.0069C141.936 35.8503 142.88 36.2903 144 36.3545C143.268 36.3911 142.598 36.602 141.98 37.0053C141.372 37.3995 140.886 37.9312 140.525 38.5913C140.172 39.2513 139.996 39.9572 139.996 40.7273C139.996 39.563 139.607 38.5546 138.831 37.7112C138.055 36.8587 137.111 36.4095 136 36.3545ZM101.831 49.0069C101.055 49.8503 100.111 50.2995 99 50.3545C100.111 50.4095 101.055 50.8587 101.831 51.7112C102.607 52.5546 102.996 53.563 102.996 54.7273C102.996 53.9572 103.172 53.2513 103.525 52.5913C103.886 51.9312 104.372 51.3995 104.98 51.0053C105.598 50.602 106.268 50.3911 107 50.3545C105.88 50.2903 104.936 49.8503 104.16 49.0069C103.384 48.1635 102.996 47.1642 102.996 46C102.996 47.1642 102.607 48.1635 101.831 49.0069Z" fill="currentColor"/></svg></div><div class="theme-switch__circle-container"><div class="theme-switch__sun-moon-container"><div class="theme-switch__moon"><div class="theme-switch__spot"></div><div class="theme-switch__spot"></div><div class="theme-switch__spot"></div></div></div></div></div></label>
+<nav><div class="in" id="nav"></div></nav>
+
+<div id="cam" role="dialog" aria-label="Camera">
+  <video id="vid" playsinline muted autoplay></video>
+  <svg id="guide" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".4" stroke-dasharray="1.5 1.5"><ellipse cx="50" cy="22" rx="7" ry="8.5"/><path d="M50 31v6M30 40q20-5 40 0M30 40l-5 26M70 40l5 26M36 42v26h28V42M40 68l-3 26M60 68l3 26"/><path d="M50 8v88" stroke-opacity=".25"/></g></svg>
+  <div class="camtop"><h2 id="camT"></h2><p id="camH" class="sm" style="opacity:.85"></p></div>
+  <div id="cd"></div>
+  <div id="camErr" hidden><div><h2>Camera unavailable</h2><p class="sm">Allow camera access in your browser settings, or use a device with a camera. Your photos stay on this page and are only sent to the coach when you tap capture.</p></div></div>
+  <div class="cambot"><button class="cbtn" id="camX">Cancel</button><button id="shut" aria-label="Capture"></button><button class="cbtn" id="camF">Flip</button></div>
+</div>
+
+<script>
+/* ---------- Library loader: tries cdnjs, then jsDelivr, then unpkg, one script at a time ---------- */
+function loadScript(u,ms){return new Promise(res=>{const el=document.createElement('script');let done=false;
+  const f=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)el.remove();res(ok)};const t=setTimeout(()=>f(false),ms||4000);
+  el.src=u;el.async=true;el.onload=()=>f(true);el.onerror=()=>f(false);document.head.appendChild(el)})}
+async function loadFirst(urls,test){if(test())return true;for(const u of urls){if(await loadScript(u)&&test())return true}return false}
+const U=(c,j,n)=>[`https://cdnjs.cloudflare.com/ajax/libs/${c}`,`https://cdn.jsdelivr.net/npm/${j}`,`https://unpkg.com/${j}`];
+async function loadLibs(){
+  const gs=loadFirst(U('gsap/3.12.5/gsap.min.js','gsap@3.12.5/dist/gsap.min.js'),()=>window.gsap)
+    .then(ok=>ok&&loadFirst(U('gsap/3.12.5/ScrollTrigger.min.js','gsap@3.12.5/dist/ScrollTrigger.min.js'),()=>window.ScrollTrigger));
+  await Promise.all([
+    loadFirst(U('lenis/1.3.4/lenis.min.js','lenis@1.3.4/dist/lenis.min.js'),()=>window.Lenis),
+    gs,
+    loadFirst(['https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js','https://unpkg.com/motion@11.18.2/dist/motion.js'],()=>window.Motion)
+  ]);
+  window.__libs={lenis:!!window.Lenis,gsap:!!window.gsap,scrollTrigger:!!window.ScrollTrigger,motion:!!window.Motion};
+  console.info('Pulse libraries',window.__libs);
+}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const dayKey=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.toLocaleDateString('en-CA')};
+let st;try{st=JSON.parse(localStorage.getItem('pulse'))}catch(e){}
+st=Object.assign({goal:'Build strength',level:'Beginner',equip:'Bodyweight',min:30,kcal:2200,
+ habits:[{id:1,name:'Drink 2 L of water',d:{}},{id:2,name:'Walk for 10 minutes',d:{}},{id:3,name:'Stretch before bed',d:{}}],
+ meals:{},posture:[],workout:null,chat:[],survey:0,wants:[],hard:'',name:'',days:3,tod:'',limits:[],pain:[],diet:'',style:'Friendly',prof:null},st||{});
+const save=()=>{try{localStorage.setItem('pulse',JSON.stringify(st))}catch(e){}};
+
+/* ---------- Claude (through this site's /api/coach endpoint, which holds the API key) ---------- */
+let IMG=true,busy=false;
+async function getS(){return true}
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej({code:'bad_image'});r.readAsDataURL(b)});
+function parseJSON(t){
+  const tries=[t,(t.match(/```(?:json)?\s*([\s\S]*?)```/)||[])[1],(()=>{const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return a>=0&&b>a?t.slice(a,b+1):''})()];
+  for(const x of tries){if(!x)continue;try{return JSON.parse(x)}catch(e){}}
+  throw{code:'invalid_json'};
+}
+async function ask(p,o={}){
+  const messages=typeof p==='string'?[{role:'user',content:p}]:p;
+  const images=o.img?[{media_type:o.img.type||'image/jpeg',data:await blobB64(o.img)}]:[];
+  const body=JSON.stringify({messages,images,json:!!o.json});
+  const call=()=>{let code='';try{code=localStorage.getItem('pulse-code')||''}catch(e){}
+    return fetch('/api/coach',{method:'POST',headers:Object.assign({'content-type':'application/json'},code?{'x-access-code':code}:{}),body})};
+  let r;try{r=await call()}catch(e){throw{code:'offline'}}
+  if(r.status===401){
+    const c=prompt('Enter the access code for this coach');
+    if(!c)throw{code:'bad_access_code'};
+    try{localStorage.setItem('pulse-code',c.trim())}catch(e){}
+    try{r=await call()}catch(e){throw{code:'offline'}}
+    if(r.status===401){try{localStorage.removeItem('pulse-code')}catch(e){}}
+  }
+  if(!r.ok||!r.body){let e={};try{e=await r.json()}catch(x){}throw{code:e.error||'upstream_error'}}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',stop=null,err=null;
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');buf=lines.pop();
+    for(const l of lines){if(!l.trim())continue;let m;try{m=JSON.parse(l)}catch(e){continue}
+      if(m.t){text+=m.t;if(o.onText&&!o.json)o.onText({text})}else if(m.done)stop=m.stop;else if(m.error)err=m.error}}
+  if(err)throw{code:err};
+  if(stop==='refusal')throw{code:'refused'};
+  if(!text.trim())throw{code:'empty'};
+  return o.json?parseJSON(text):{text};
+}
+const ERR={rate_limited:'The coach is busy right now. Wait a moment and try again.',not_configured:'The coach isn’t set up yet: the server has no working Anthropic API key.',bad_access_code:'That access code didn’t work. Send your message again to re-enter it.',refused:'The coach can’t help with that one. Try asking another way.',invalid_json:'The coach’s answer came back in the wrong shape. Try again.',offline:'Couldn’t reach the coach. Check your connection and try again.',bad_request:'That request was too large or malformed. Try a shorter message or clear the chat.',bad_image:'Couldn’t read that photo. Try again.'};
+const errMsg=e=>(e&&ERR[e.code])||'Something went wrong. Try again.';
+
+/* ---------- Camera ---------- */
+let stream,facing='user',camCb,camMode,cdT;
+async function startCam(){
+  stopCam();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
+    const v=$('#vid');v.srcObject=stream;v.style.transform=facing==='user'?'scaleX(-1)':'none';$('#camErr').hidden=true;
+  }catch(e){$('#camErr').hidden=false}
+}
+function stopCam(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
+function openCam(mode,title,hint,cb){
+  camMode=mode;camCb=cb;$('#camT').textContent=title;$('#camH').textContent=hint;
+  $('#guide').style.display=mode==='meal'?'none':'block';
+  facing=mode==='meal'?'environment':'user';$('#cam').classList.add('on');startCam();
+}
+function closeCam(){clearInterval(cdT);$('#cd').textContent='';$('#shut').disabled=false;stopCam();$('#cam').classList.remove('on')}
+function snap(){return new Promise(r=>{const v=$('#vid'),c=document.createElement('canvas'),k=Math.min(1,768/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(r,'image/jpeg',.82)})}
+function shoot(){
+  if(!stream||!$('#vid').videoWidth)return;
+  const go=async()=>{const b=await snap();closeCam();camCb(b)};
+  if(camMode==='meal'){go();return}
+  let n=5;$('#cd').textContent=n;$('#shut').disabled=true;
+  cdT=setInterval(()=>{n--;if(n<=0){clearInterval(cdT);go()}else $('#cd').textContent=n},1000);
+}
+$('#shut').onclick=shoot;$('#camX').onclick=closeCam;
+$('#camF').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+
+/* ---------- Views ---------- */
+const IC={coach:'<path d="M4 5h16v11H9l-5 4z"/>',train:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',posture:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M8 10l4-2 4 2M10 21l2-7 2 7"/>',fuel:'<path d="M12 4c3 0 6 2 6 7 0 5-3 9-6 9s-6-4-6-9c0-5 3-7 6-7zM12 4c0-1 1-2 2-2"/>',habits:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'};
+const TABS=[['coach','Coach'],['habits','Plan'],['train','Train'],['fuel','Fuel']];
+let tab='coach';
+function nav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('')}
+function go(t){tab=t;nav();render();scrollTo(0,0);try{if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.from('#main>*',{opacity:0,y:14,duration:.4,stagger:.05,clearProps:'all'})}catch(e){}}
+const dayMeals=()=>st.meals[today()]||[];
+const sum=k=>dayMeals().reduce((a,m)=>a+(+m[k]||0),0);
+function streak(h){let n=0,o=h.d[dayKey(0)]?0:1;while(h.d[dayKey(o)]){n++;o++}return n}
+
+function dailyHello(){
+  if(!st.survey||st.hello===today())return;
+  st.hello=today();st.helloWait=true;
+  const n=(st.name||'').trim();
+  st.chat.push({r:'assistant',c:`Hi${n?' '+n:''}! How do you feel today. Is there any soreness or pain in your body?`});
+  save();
+}
+function render(){
+  if(tab==='coach'&&!busy)dailyHello();
+  const v={coach:vCoach,train:()=>vTrain()+vPosture(),fuel:vFuel,habits:vHabits}[tab]();
+  $('#main').innerHTML=v;
+  if(tab==='coach')scrollLog();
+}
+function scrollLog(){const l=$('#log');if(l&&st.chat.length)l.lastElementChild.scrollIntoView({block:'end'})}
+
+function vCoach(){
+  const hi=new Date().getHours();const g=hi<12?'Morning':hi<18?'Afternoon':'Evening';
+  const dp=st.dayPlan&&st.dayPlan.d===today()?st.dayPlan:null;
+  return `<p class="dim sm">${g}${st.name?', '+esc(st.name):''}. ${dp?`${dp.items.filter(x=>x.done).length}/${dp.items.length} plan steps done · `:''}${Math.round(sum('kcal'))} kcal logged</p>
+  <h1>Your coach is watching your form.</h1>
+  <p class="dim">Ask anything, or point the camera and get live feedback on a move.</p>
+  <div class="row wrap" style="margin-top:12px">${['Plan my day','Why am I sore?','Quick desk stretch','Make today easier'].map(t=>`<button class="chip" data-q="${t}">${t}</button>`).join('')}</div>
+  <div class="log" id="log">${st.chat.map(m=>`<div class="b ${m.r}">${esc(m.c)}</div>`).join('')}</div>
+  ${st.offer&&st.chat.length&&st.chat[st.chat.length-1].r==='assistant'?`<div class="row wrap" style="margin-top:8px"><button class="chip" data-q="Yes, make a plan for my day">Yes, make a plan</button><button class="chip" data-q="Not now, thanks">Not now</button></div>`:''}
+  ${st.planChip&&st.chat.length&&st.chat[st.chat.length-1].r==='assistant'?'<div class="row wrap" style="margin-top:8px"><button class="chip" data-tab="habits">Open my plan</button></div>':''}
+  <div class="composer"><button class="btn ghost" data-act="formcheck" aria-label="Check my form with camera" style="padding:0 16px">Form check</button><input type="text" id="cin" placeholder="Message your coach" aria-label="Message"><button class="btn" data-act="send">Send</button></div>
+  <div class="row wrap">${st.chat.length?'<button class="chip sm" data-act="clear">Clear chat</button>':''}<button class="chip sm" data-act="resurvey">Retake survey</button></div>`;
+}
+function ctx(){
+  const last=st.posture[st.posture.length-1];
+  return `You are Pulse, a warm, direct fitness coach in a mobile app. Keep replies under 120 words, practical, no markdown headings. User name: ${st.name||'unknown'}. Coaching style: ${st.style} (match this tone). Trains ${st.days} days/week, prefers ${st.tod||'any time'}${st.sleep?`, usually goes to sleep at ${st.sleep}`:''}. Avoid/modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None').join(', ')||'nothing'}. Diet: ${st.diet||'no rules'}. User profile: wants=${(st.wants||[]).join('/')}, goal=${st.goal}, level=${st.level}, equipment=${st.equip}. Today: ${Math.round(sum('kcal'))}/${st.kcal} kcal${last?`, last posture score ${last.score}`:''}. ${st.checkin&&st.checkin.d===today()?` Today's check-in, in the user's own words: "${st.checkin.t.slice(0,300)}". Account for it (soreness, pain, energy) in anything you suggest.`:''} You are not a doctor; suggest a professional for pain or injury.`;
+}
+async function send(text,img,label){
+  if(busy)return;text=(text||'').trim();if(!text&&!img)return;
+  if(st.helloWait&&!img&&text){
+    /* answer to the daily check-in: keep it as today's context, then offer to plan the day */
+    st.helloWait=false;st.checkin={d:today(),t:text};st.offer=true;
+    st.chat.push({r:'user',c:text});
+    const n=(st.name||'').trim();
+    st.chat.push({r:'assistant',c:`Ok${n?' '+n:''}. From the details you have mentioned should I make a plan for your day?`});
+    save();render();return;
+  }
+  busy=true;st.offer=false;st.planChip=false;
+  const isPlan=!img&&/plan (for )?(my|the) day|make a plan|plan today/i.test(text);
+  const shown=label||text;st.chat.push({r:'user',c:shown});
+  st.chat.push({r:'assistant',c:'…'});render();
+  const log=$('#log'),bub=log.lastElementChild;bub.innerHTML='<span class="think">Thinking…</span>';scrollLog();
+  const hist=st.chat.slice(0,-2).slice(-8);while(hist.length&&hist[0].r!=='user')hist.shift();
+  const msgs=hist.map(m=>({role:m.r,content:m.c}));
+  const prompt=img?`${ctx()}\n\nThe user sent a camera frame while exercising. ${text||'Give form feedback.'} Describe what you see (joint angles, back position, knees, balance) and give 2–3 concrete cues. If no person or exercise is visible, say so and tell them how to reframe.`:`${ctx()}\n\nUser: ${text}${isPlan?'\n\nThis is a request to plan their day. Lay out the whole day in order from waking up to bedtime'+(st.sleep?' (they usually go to sleep at '+st.sleep+', so end with a wind-down and bed at that time)':'')+', with rough times, fitting in their workout, meals and habits. Up to 170 words for this reply.':''}`;
+  msgs.push({role:'user',content:prompt});
+  try{
+    const r=await ask(msgs,{img,onText:({text:t})=>{bub.textContent=t;}});
+    st.chat[st.chat.length-1].c=r.text;bub.textContent=r.text;
+    if(isPlan){st.chat.push({r:'assistant',c:'Adding this to your Plan…'});render();await buildPlan(r.text)}
+  }catch(e){st.chat[st.chat.length-1].c=errMsg(e);bub.textContent=errMsg(e)}
+  busy=false;save();if(isPlan)render();scrollLog();
+}
+/* turn the coach's day plan into a timeline for the Plan tab */
+async function buildPlan(txt){
+  const last=st.chat[st.chat.length-1];
+  try{
+    const r=await ask(`${ctx()}\n\nHere is the day plan you just gave the user:\n"""${txt}"""\nTurn it into an ordered timeline for today, from waking up to bedtime. Keep every activity from the plan, in the same order, and keep its times. Return JSON only: {"items":[{"time":string like "7:00 AM","title":string under 6 words,"detail":string under 18 words}]} with 4-12 items in time order.${st.sleep?` The last item must be going to bed at ${st.sleep}, with a wind-down step just before it.`:''}`,{json:true});
+    const items=(r&&r.items||[]).filter(x=>x&&x.title).slice(0,14).map(x=>({time:String(x.time||''),title:String(x.title),detail:String(x.detail||''),done:false}));
+    if(!items.length)throw 0;
+    st.dayPlan={d:today(),items};st.planChip=true;
+    last.c='I’ve added this to your Plan tab, laid out from morning to night.';
+  }catch(e){last.c='I couldn’t add this to your Plan tab. Ask me to plan your day again to retry.'}
+}
+function formCheck(extra,done){
+  openCam('form','Form check','Set your phone down, step back so your whole body is in frame, then tap capture. You get 5 seconds.',async b=>{
+    if(!(await getS())||!IMG){alert('Camera feedback needs image support, which isn’t available here.');return}
+    done(b);
+  });
+}
+
+function vTrain(){
+  const opt=(k,arr)=>`<div class="row wrap" style="margin:6px 0 12px">${arr.map(a=>`<button class="chip ${st[k]===a?'on':''}" data-set="${k}" data-v="${a}">${a}${k==='min'?' min':''}</button>`).join('')}</div>`;
+  const w=st.workout;
+  return `<h1>Train</h1><p class="dim">Tell me what you have. I’ll build today’s session.</p>
+  <div class="card"><h3>Goal</h3>${opt('goal',['Build strength','Lose fat','Mobility','Endurance'])}
+  <h3>Level</h3>${opt('level',['Beginner','Intermediate','Advanced'])}
+  <h3>Equipment</h3>${opt('equip',['Bodyweight','Dumbbells','Full gym','Bands'])}
+  <h3>Time</h3>${opt('min',[15,30,45,60])}
+  <button class="btn" data-act="gen" style="width:100%" ${busy?'disabled':''}>Generate workout</button><p id="gerr" class="err"></p></div>
+  ${w?`<div class="card"><h2>${esc(w.title)}</h2><p class="dim sm">${esc(w.minutes)} min · warm-up: ${esc((w.warmup||[]).join(', '))}</p>
+  ${w.exercises.map((e,i)=>`<div class="ex"><div class="row"><button class="chk ${e.done?'on':''}" data-act="exdone" data-i="${i}" aria-label="Mark done">${e.done?'✓':''}</button><div class="grow"><b>${esc(e.name)}</b><div class="dim sm">${esc(e.sets)} × ${esc(e.reps)} · rest ${esc(e.rest)}</div></div><button class="btn sm ghost" data-act="exform" data-i="${i}">Check form</button></div>
+  <p class="sm dim" style="margin-left:40px">${esc(e.cue)}</p>${e.fb?`<p class="sm" style="margin-left:40px;color:var(--ice)">${esc(e.fb)}</p>`:''}</div>`).join('')}
+  <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="rest">Rest timer 60s</button><span id="rt" class="big" style="font-size:1.4rem"></span></div></div>`:''}`;
+}
+async function gen(){
+  if(busy)return;busy=true;render();
+  try{
+    const r=await ask(`Create a ${st.min}-minute workout. Goal: ${st.goal}. Level: ${st.level}. Equipment: ${st.equip}. Train ${st.days} days a week. Avoid or modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None'&&!x.startsWith('No pain')).join(', ')||'nothing'}. Tone of cues: ${st.style}. Return JSON only: {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]} with 5-7 exercises, each cue one short form tip.`,{json:true});
+    r.exercises.forEach(e=>e.done=false);st.workout=r;save();
+  }catch(e){busy=false;render();$('#gerr').textContent=errMsg(e);return}
+  busy=false;render();
+}
+let rtI;
+function restTimer(){clearInterval(rtI);let n=60;const el=$('#rt');el.textContent=n;rtI=setInterval(()=>{n--;if(!$('#rt')){clearInterval(rtI);return}$('#rt').textContent=n>0?n:'Go!';if(n<=0){clearInterval(rtI);navigator.vibrate&&navigator.vibrate(200)}},1000)}
+function exForm(i){
+  const e=st.workout.exercises[i];
+  openCam('form','Form check: '+e.name,'Prop up your phone, get into position, tap capture. You get 5 seconds.',async b=>{
+    if(!(await getS())||!IMG){alert('Camera feedback needs image support, which isn’t available here.');return}
+    e.fb='Analysing your frame…';render();
+    try{const r=await ask(`You are a strict but kind strength coach. The image shows a person doing: ${e.name} (${st.level}). In under 60 words say what is good, what to fix, and one cue. If the person isn’t visible, say how to reframe.`,{img:b});e.fb=r.text}catch(x){e.fb=errMsg(x)}
+    save();render();
+  });
+}
+
+function vPosture(){
+  const p=st.posture,l=p[p.length-1];
+  return `<h2 id="posture" style="margin-top:34px;padding-top:6px">Posture check</h2><p class="dim">Stand side-on for the clearest read. Your camera frame goes to the coach once you capture, nothing is recorded.</p>
+  <button class="btn" data-act="scan" style="width:100%;margin-top:8px" ${busy?'disabled':''}>Open camera</button><p id="perr" class="err"></p>
+  ${l?`<div class="card"><div class="row"><div class="big">${l.score??'–'}</div><div class="grow"><b>${l.score==null?'Couldn’t read the frame':'Posture score'}</b><div class="dim sm">${esc(l.note||'')}</div></div></div>
+  ${(l.findings||[]).map(f=>`<div class="row" style="margin-top:10px"><span class="tag ${esc(f.severity)}">${esc(f.severity)}</span><span class="sm"><b>${esc(f.area)}</b>: ${esc(f.issue)}</span></div>`).join('')}
+  ${(l.fixes||[]).length?`<h3 style="margin-top:16px">Try this</h3>${l.fixes.map(f=>`<p class="sm">• ${esc(f)}</p>`).join('')}`:''}</div>`:`<div class="card dim">No scans yet. Tap Open camera to get your first score.</div>`}
+  ${p.length>1?`<div class="card"><h3>Trend</h3><div class="hist" style="margin-top:10px">${p.slice(-14).map(x=>`<i style="height:${x.score||5}%" title="${x.score}"></i>`).join('')}</div></div>`:''}`;
+}
+function scan(){
+  openCam('posture','Posture scan','Stand side-on, about 2 m away, arms relaxed. Head to feet in frame. You get 5 seconds.',async b=>{
+    if(!(await getS())||!IMG){$('#perr').textContent='Posture analysis needs image support, which isn’t available here.';return}
+    busy=true;render();
+    try{
+      const r=await ask(`You are a posture coach reviewing one photo. The user reports discomfort in: ${(st.pain||[]).filter(x=>!x.startsWith('No pain')).join(', ')||'nothing specific'}; mention those areas first. Assess head/neck position, shoulders, upper back, pelvis tilt and knees as visible. Return JSON only: {"score":number 0-100 or null if no full person visible,"note":string under 20 words,"findings":[{"area":string,"issue":string,"severity":"ok"|"mild"|"notable"}],"fixes":[string,string,string]}. Be honest, not medical advice. If you can't tell, say so in note and use null.`,{img:b,json:true});
+      r.t=Date.now();st.posture.push(r);save();
+    }catch(e){busy=false;render();$('#perr').textContent=errMsg(e);return}
+    busy=false;render();
+  });
+}
+
+function vFuel(){
+  const k=Math.round(sum('kcal')),pct=Math.min(1,k/st.kcal),R=54,C=2*Math.PI*R;
+  const mac=(n,key,max)=>`<div class="grow"><div class="sm dim">${n} ${Math.round(sum(key))} g</div><div class="bar"><i style="width:${Math.min(100,sum(key)/max*100)}%"></i></div></div>`;
+  return `<h1>Fuel</h1>
+  <div class="card row"><svg width="130" height="130" viewBox="0 0 130 130" role="img" aria-label="${k} of ${st.kcal} calories"><circle cx="65" cy="65" r="${R}" fill="none" stroke="var(--pan2)" stroke-width="12"/><circle cx="65" cy="65" r="${R}" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 65 65)"/><text x="65" y="68" text-anchor="middle" fill="var(--tx)" font-family="Unbounded" font-size="22" font-weight="700">${k}</text><text x="65" y="86" text-anchor="middle" fill="var(--dim)" font-size="11">of ${st.kcal} kcal</text></svg>
+  <div class="grow" style="display:grid;gap:10px">${mac('Protein','p',150)}${mac('Carbs','c',250)}${mac('Fat','f',80)}</div></div>
+  <div class="row"><input type="text" id="min" placeholder="e.g. 2 eggs, toast, coffee" aria-label="Describe a meal"><button class="btn" data-act="logmeal" ${busy?'disabled':''}>Log</button></div>
+  <button class="btn ghost" data-act="mealpic" style="width:100%;margin-top:10px" ${busy?'disabled':''}>Snap a meal photo</button><p id="ferr" class="err"></p>
+  <div class="card">${dayMeals().length?dayMeals().map((m,i)=>`<div class="ex row"><div class="grow"><b>${esc(m.n)}</b><div class="dim sm">P ${m.p} · C ${m.c} · F ${m.f}</div></div><b>${m.kcal}</b><button class="chip" data-act="delmeal" data-i="${i}" aria-label="Remove">✕</button></div>`).join(''):'<p class="dim">Nothing logged today. Describe a meal or snap a photo.</p>'}</div>
+  <div class="row sm dim">Daily goal <button class="chip" data-act="goal">${st.kcal} kcal · change</button></div>`;
+}
+async function logMeal(text,img){
+  if(busy)return;busy=true;render();
+  try{
+    const r=await ask(`Diet preference: ${st.diet||'none'}. Estimate nutrition for ${img?'the meal in the photo':'this meal: '+text}. Return JSON only: {"n":short name,"kcal":number,"p":grams protein,"c":grams carbs,"f":grams fat}. Use typical portions; round to integers.`,{json:true,img});
+    (st.meals[today()]=st.meals[today()]||[]).push({n:r.n,kcal:Math.round(r.kcal),p:Math.round(r.p),c:Math.round(r.c),f:Math.round(r.f)});save();
+  }catch(e){busy=false;render();$('#ferr').textContent=errMsg(e);return}
+  busy=false;render();
+}
+
+function vHabits(){
+  const days=[6,5,4,3,2,1,0];
+  const dp=st.dayPlan&&st.dayPlan.d===today()?st.dayPlan:null;
+  const plan=dp?`<div class="card"><div class="row"><h2 class="grow">Today</h2><span class="dim sm">${dp.items.filter(x=>x.done).length}/${dp.items.length} done</span></div>
+  ${dp.items.map((x,i)=>`<div class="ex row" style="align-items:flex-start"><button class="chk ${x.done?'on':''}" data-act="ptog" data-i="${i}" aria-label="Mark done">${x.done?'✓':''}</button><div class="sm dim" style="min-width:72px;padding-top:2px">${esc(x.time)}</div><div class="grow"><b>${esc(x.title)}</b>${x.detail?`<div class="dim sm">${esc(x.detail)}</div>`:''}</div></div>`).join('')}
+  <button class="chip sm" data-act="planday" style="margin-top:8px">Make a new plan</button></div>`
+  :`<div class="card"><h2>Today</h2><p class="dim">No plan for today yet. Ask your coach to plan your day and it will show up here, from morning to night.</p><button class="btn" data-act="planday" style="margin-top:8px">Plan my day</button></div>`;
+  return `<h1>Plan</h1><p class="dim">Your day from start to finish.</p>${plan}`;
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.tab)return go(d.tab);
+  if(d.q)return send(d.q);
+  if(d.set){st[d.set]=d.set==='min'?+d.v:d.v;save();return render()}
+  switch(d.act){
+    case'send':{const i=$('#cin');const v=i.value;i.value='';send(v);break}
+    case'clear':st.chat=[];save();render();break;
+    case'resurvey':startSurvey();break;
+    case'formcheck':formCheck('',b=>send('Check my form from this frame.',b,'📷 Form check'));break;
+    case'gen':gen();break;
+    case'exdone':{const x=st.workout.exercises[+d.i];x.done=!x.done;save();render();break}
+    case'exform':exForm(+d.i);break;
+    case'rest':restTimer();break;
+    case'ptog':{const x=st.dayPlan&&st.dayPlan.items[+d.i];if(x){x.done=!x.done;save();render()}break}
+    case'planday':go('coach');if(!st.helloWait)send('Plan my day');break;
+    case'scan':scan();break;
+    case'logmeal':{const i=$('#min');if(i.value.trim())logMeal(i.value.trim());break}
+    case'mealpic':openCam('meal','Snap your meal','Frame the plate from above and tap capture.',async b=>{if(!(await getS())||!IMG){$('#ferr').textContent='Photo logging needs image support, which isn’t available here.';return}logMeal('',b)});break;
+    case'delmeal':dayMeals().splice(+d.i,1);save();render();break;
+    case'goal':{const v=parseInt(prompt('Daily calorie goal',st.kcal),10);if(v>800&&v<6000){st.kcal=v;save();render()}break}
+    case'tog':{const h=st.habits.find(h=>h.id==d.id);if(h.d[today()])delete h.d[today()];else h.d[today()]=1;save();render();break}
+    case'delh':st.habits=st.habits.filter(h=>h.id!=d.id);save();render();break;
+    case'addh':{const i=$('#nh');if(i.value.trim()){st.habits.push({id:Date.now(),name:i.value.trim(),d:{}});save();render()}break}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(e.target.id==='cin'){const v=e.target.value;e.target.value='';send(v)}
+  if(e.target.id==='min'&&e.target.value.trim())logMeal(e.target.value.trim());
+  if(e.target.id==='nh')$('[data-act=addh]').click();
+});
+/* ---------- GhostFibers background (vanilla WebGL2 port of the React Bits component; bloom, dust and hover/pulse effects omitted) ---------- */
+const GF=(container,o={})=>{
+  const CAM=7.5,FOV=.56,LEN=24,FOCAL=1/(2*Math.tan(FOV/2));
+  const PL=[[0,0,0,0],[1.9,-4.6,-.08,2.4],[-1.05,2,.12,4.1]],GAIN=[1,.5,.55],TINT=[0,.75,.35];
+  const H='#version 300 es\nprecision highp float;\n';
+  const SHAPE=`
+uniform float uTime,uTwist,uRoll,uWaves,uWidth,uRibbon,uScale,uVolume;
+uniform mat3 uOrient;
+uniform vec4 uPlace;
+float hash11(float n){return fract(sin(n*91.3458)*47453.5453);}
+vec3 centerLocal(float s){float t=uTime;float ph=uPlace.w;float x=s*${LEN.toFixed(1)};
+float y=uWaves*(0.52*sin(x*0.43+t*0.31+ph)+0.26*sin(x*0.79-t*0.23+1.3+ph*0.7))+uPlace.x+x*uPlace.z;
+float z=uWaves*0.65*sin(x*0.33+t*0.19+0.7+ph*1.3)+uPlace.y;return vec3(x,y,z);}
+float twistAt(float s,float layer){float x=s*${LEN.toFixed(1)};return uTwist*0.483*x+uRoll+uPlace.w*0.6+layer*uVolume*0.42+0.5*sin(x*0.26+uTime*0.27+uPlace.w);}
+vec3 ribbonPoint(float s,float v,float n,float layer,out vec3 normal){
+vec3 c0=centerLocal(s);vec3 c1=centerLocal(s+0.004);vec3 tangent=normalize(c1-c0);
+vec3 up=vec3(0.0,1.0,0.0);vec3 n0=normalize(up-tangent*dot(up,tangent));vec3 b0=cross(tangent,n0);
+float th=twistAt(s,layer);vec3 across=cos(th)*n0+sin(th)*b0;vec3 sheet=-sin(th)*n0+cos(th)*b0;
+float halfWidth=uWidth*(0.78+0.22*cos(s*3.14159));
+vec3 local=c0+across*v*halfWidth+sheet*(n+layer*uVolume*0.16)*halfWidth;
+normal=uOrient*sheet;return uOrient*(local*uScale);}`;
+  const VS=`${H}${SHAPE}
+uniform mat4 uViewProj;uniform vec3 uEye;uniform vec2 uViewport;
+uniform float uDpr,uFibers,uDots,uFlow,uSize,uFocus,uDof,uMaxCoc,uFocal,uIntro,uDotLength,uSparkle,uDepthSpread,uGain,uTint,uFold;
+out vec2 vLocal;out float vRadius;out float vSegment;out vec3 vLight;out float vTint;
+vec3 project(vec3 world,out float depth){vec4 clip=uViewProj*vec4(world,1.0);depth=clip.w;vec2 ndc=clip.xy/clip.w;return vec3((ndc*0.5+0.5)*uViewport,clip.w);}
+void main(){
+int perFiber=int(uDots);int fiber=gl_InstanceID/perFiber;int bead=gl_InstanceID-fiber*perFiber;
+float fi=float(fiber);float fk=float(bead);
+float seed=hash11(fi*1.731+uRibbon*17.0);
+float s=fract((fk+uFlow+seed*uDots)/uDots)-0.5;float sNext=s+1.0/uDots;
+float layer=mod(fi,3.0)-1.0;float slot=floor(fi/3.0);float perLayer=max(floor(uFibers/3.0),1.0);
+float v=((slot+0.5)/perLayer)*2.0-1.0+(hash11(fi*3.113+4.0)-0.5)*(1.6/perLayer)+layer*0.12/perLayer;
+float depthOffset=(hash11(fi*7.919+2.0)-0.5)*uDepthSpread*(0.35+6.0*s*s);
+vec3 normal;vec3 world=ribbonPoint(s,v,depthOffset,layer,normal);
+vec3 nextNormal;vec3 nextWorld=ribbonPoint(sNext,v,depthOffset,layer,nextNormal);
+float depth;vec3 p0=project(world,depth);float nextDepth;vec3 p1=project(nextWorld,nextDepth);
+vec2 px=p0.xy;vec2 pxNext=p1.xy;
+float baseRadius=max(0.5*uSize*uDpr*uFocal/max(depth,0.1),0.45);
+float coc=min(uDof*abs(1.0-uFocus/max(depth,0.1))*uViewport.y*0.035,uMaxCoc*uDpr);
+float radius=baseRadius+coc;float spill=max(10.0*uDpr,baseRadius);
+float energy=pow(baseRadius/min(radius,spill),1.25)*pow(min(1.0,spill/radius),2.0);
+vec3 toEye=normalize(uEye-world);float facing=abs(dot(normalize(normal),toEye));
+float focalPx=uViewport.y*${FOCAL.toFixed(5)}/max(depth,0.1);
+float widthPx=2.0*uWidth*uScale*focalPx;
+float stack=(widthPx*facing+2.0*baseRadius)/(widthPx+2.0*baseRadius);
+float spacingFace=length(nextWorld-world)*focalPx;
+float trail=(length(p1.xy-p0.xy)+2.0*baseRadius)/(spacingFace+2.0*baseRadius);
+float crowd=sqrt(clamp(stack*trail,0.002,1.0));
+float fold=pow(1.0-facing,6.0)*uFold;
+float endFade=smoothstep(0.5,0.4,abs(s))*smoothstep(1.6,4.2,depth);
+float appear=smoothstep(0.0,0.12,uIntro*1.3-(s+0.5)-seed*0.12);
+float tp=hash11(fi*13.7+fk*0.917+uRibbon*3.0);
+float twinkle=pow(max(sin(uTime*(1.2+2.6*tp)*3.0+tp*61.0),0.0),36.0)*uSparkle*(1.0-0.85*uDotLength);
+float strength=mix(0.45,1.0,hash11(fi*5.37+1.0))*mix(1.0,0.72,abs(layer)*uVolume);
+float intensity=energy*crowd*strength*endFade*appear*0.8*uGain*(1.0+fold*7.0+twinkle*5.0);
+float highlight=clamp(fold*0.55+twinkle,0.0,1.0);
+vec2 segment=(pxNext-px)*uDotLength;float segmentLength=length(segment);
+intensity*=mix(1.0,(2.0*radius)/(segmentLength+2.0*radius)*1.6,uDotLength);
+vec2 axis=segmentLength>1e-3?segment/segmentLength:vec2(1.0,0.0);vec2 perp=vec2(-axis.y,axis.x);
+vec2 corner=vec2(gl_VertexID==1||gl_VertexID==3?1.0:0.0,gl_VertexID>=2?1.0:0.0);
+float along=mix(-radius,segmentLength+radius,corner.x);float across=mix(-radius,radius,corner.y);
+vec2 position=px+axis*along+perp*across;
+vLocal=vec2(along,across);vRadius=radius;vSegment=segmentLength;
+vLight=vec3(intensity,highlight,coc/max(radius,1e-3));
+vTint=clamp(uTint+smoothstep(uFocus,uFocus+5.0,depth)*0.5,0.0,1.0);
+if(intensity<0.0005)position=vec2(-1e4);
+gl_Position=vec4(position/uViewport*2.0-1.0,0.0,1.0);}`;
+  const FS=`${H}
+uniform vec3 uGlowColor,uLineColor,uSecondaryColor;
+in vec2 vLocal;in float vRadius;in float vSegment;in vec3 vLight;in float vTint;out vec4 outColor;
+void main(){float along=clamp(vLocal.x,0.0,vSegment);float d=length(vec2(vLocal.x-along,vLocal.y));
+float rho=d/max(vRadius,1e-3);if(rho>1.0)discard;
+float soft=clamp(2.6/max(vRadius,1e-3),0.14,1.0);float disk=1.0-smoothstep(1.0-soft,1.0,rho);
+float bokeh=disk*(0.94+0.08*smoothstep(0.55,0.95,rho));float core=exp(-rho*rho*3.2);
+float shape=mix(core,bokeh,smoothstep(0.25,0.7,vLight.z));
+vec3 color=mix(mix(uGlowColor,uSecondaryColor,vTint),uLineColor,vLight.y);
+outColor=vec4(color*shape*vLight.x,shape*vLight.x);}`;
+  const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%';container.appendChild(cv);
+  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false});
+  if(!gl)return null;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return gl.getShaderParameter(s,gl.COMPILE_STATUS)?s:null};
+  const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);if(!vs||!fs)return null;
+  const pg=gl.createProgram();gl.attachShader(pg,vs);gl.attachShader(pg,fs);gl.linkProgram(pg);
+  if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return null;
+  const vao=gl.createVertexArray(),L={},U=n=>L[n]||(L[n]=gl.getUniformLocation(pg,n)),F=(n,v)=>gl.uniform1f(U(n),v);
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const rgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+  const mul4=(a,b)=>{const r=new Array(16);for(let c=0;c<4;c++)for(let w=0;w<4;w++)r[c*4+w]=a[w]*b[c*4]+a[4+w]*b[c*4+1]+a[8+w]*b[c*4+2]+a[12+w]*b[c*4+3];return r};
+  const mul3=(a,b)=>{const r=new Array(9);for(let c=0;c<3;c++)for(let w=0;w<3;w++)r[c*3+w]=a[w]*b[c*3]+a[3+w]*b[c*3+1]+a[6+w]*b[c*3+2];return r};
+  const ori=(y,p,r)=>{const cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p),cr=Math.cos(r),sr=Math.sin(r);
+    return mul3([cr,sr,0,-sr,cr,0,0,0,1],mul3([1,0,0,0,cp,sp,0,-sp,cp],[cy,0,-sy,0,1,0,sy,0,cy]))};
+  const small=innerWidth<600;
+  const P=Object.assign({glow:'#5ea8ff',second:'#7be0c8',line:'#e3f1ff',layers:3,threads:small?48:64,density:small?.55:.8,thick:1,speed:.5,flow:.4,roll:.15,twist:1.2,waves:1,volume:.7,spread:1,scale:1,rot:18*Math.PI/180,persp:.65,dof:.85,sparkle:.5,fold:1,brightness:1,dotLen:0},o);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t=0,roll=0,flow=0,intro=reduce?2.6:0,w=1,h=1,last=0;const look={x:0,y:0,vx:0,vy:0},tgt={x:0,y:0};
+  const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=Math.max(1,container.clientWidth);h=Math.max(1,container.clientHeight);cv.width=Math.round(w*d);cv.height=Math.round(h*d);draw()};
+  function draw(){
+    const asp=w/h,fit=clamp(asp/1.5,.6,1),f=1/Math.tan(FOV/2),n=.1,fa=60;
+    const proj=[f/asp,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
+    const vp=mul4(proj,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-CAM,1]);
+    const orient=ori(P.persp*.85+look.x*.22,.12-look.y*.14,P.rot);
+    const dpr=cv.height/h,dpf=Math.round(260*P.density);
+    const cap=22*clamp(Math.sqrt(56000/(P.threads*dpf*P.layers)),.45,1);
+    const area=Math.max(.8*P.thick,.45)**2/.64,load=Math.pow(P.threads/72*P.density*area,-.75);
+    const k=clamp(intro/2.6,0,1),ease=1-(1-k)**3;
+    gl.bindVertexArray(vao);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(pg);
+    F('uTime',t);F('uTwist',P.twist);F('uRoll',roll);F('uWaves',P.waves);F('uWidth',.62*P.spread);
+    gl.uniformMatrix3fv(U('uOrient'),false,orient);F('uScale',P.scale*fit);
+    gl.uniformMatrix4fv(U('uViewProj'),false,vp);gl.uniform3f(U('uEye'),0,0,CAM);gl.uniform2f(U('uViewport'),cv.width,cv.height);
+    F('uDpr',dpr);F('uFibers',P.threads);F('uDots',dpf);F('uFlow',flow);F('uSize',1.6*P.thick);F('uFocus',CAM);
+    F('uDof',P.dof);F('uMaxCoc',cap);F('uFocal',CAM);F('uIntro',ease);F('uDotLength',P.dotLen);F('uSparkle',P.sparkle);
+    F('uDepthSpread',.12);F('uVolume',P.volume);F('uFold',P.fold);
+    gl.uniform3fv(U('uGlowColor'),rgb(P.glow));gl.uniform3fv(U('uLineColor'),rgb(P.line));gl.uniform3fv(U('uSecondaryColor'),rgb(P.second));
+    for(let r=0;r<P.layers;r++){const p=PL[r];F('uRibbon',r);gl.uniform4f(U('uPlace'),p[0],p[1],p[2],p[3]);F('uGain',GAIN[r]*load*P.brightness);F('uTint',TINT[r]);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,P.threads*dpf)}
+    gl.disable(gl.BLEND);gl.bindVertexArray(null);
+  }
+  function frame(now){
+    requestAnimationFrame(frame);if(document.hidden)return;
+    const dt=Math.min(.05,last?(now-last)/1e3:1/60);last=now;
+    t+=dt*P.speed;roll+=dt*P.speed*P.roll;flow+=dt*P.flow*12;intro+=dt;
+    look.vx+=(30*(tgt.x-look.x)-11*look.vx)*dt;look.vy+=(30*(tgt.y-look.y)-11*look.vy)*dt;look.x+=look.vx*dt;look.y+=look.vy*dt;
+    draw();
+  }
+  addEventListener('pointermove',e=>{tgt.x=(e.clientX/innerWidth-.5)*.5;tgt.y=(.5-e.clientY/innerHeight)*.5},{passive:true});
+  new ResizeObserver(resize).observe(container);resize();
+  if(!reduce)requestAnimationFrame(frame);
+  return{set:(k,v)=>{P[k]=v;if(reduce)draw()}};
+};
+let gf=null;try{gf=GF($('#bg'))}catch(e){gf=null}
+(function(){const t=$('#themeT');if(!t)return;let th='dark';try{th=localStorage.getItem('pulse-theme')||'dark'}catch(e){}
+const ap=m=>{document.documentElement.setAttribute('data-theme',m);t.checked=m==='dark';try{localStorage.setItem('pulse-theme',m)}catch(e){}try{gf&&gf.set&&gf.set('brightness',m==='dark'?1:.5)}catch(e){}};
+ap(th==='light'?'light':'dark');t.addEventListener('change',()=>ap(t.checked?'dark':'light'))})();
+/* interactive dashboard field: dots swell, glow and drift away from the cursor; clicks send a ripple; adapts to light/dark */
+(function(){const cv=$('#fx');if(!cv)return;const c=cv.getContext('2d');if(!c)return;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SP=30;
+let W=0,H=0,dpr=1,pts=[],cx=-999,cy=-999,tx=-999,ty=-999,bx=-999,by=-999,act=0,rip=[],t0=performance.now();
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);
+ pts=[];const nx=Math.ceil(W/SP)+1,ny=Math.ceil(H/SP)+1,ox=(W-(nx-1)*SP)/2,oy=(H-(ny-1)*SP)/2;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)pts.push([ox+i*SP+(j%2?SP/2:0),oy+j*SP])}
+size();addEventListener('resize',size);
+const mv=e=>{const q=e.touches?e.touches[0]:e;tx=q.clientX;ty=q.clientY;act=performance.now();if(cx<-900){cx=bx=tx;cy=by=ty}};
+addEventListener('pointermove',mv,{passive:true});addEventListener('touchmove',mv,{passive:true});
+addEventListener('pointerdown',e=>{mv(e);rip.push({x:e.clientX,y:e.clientY,t:performance.now()})},{passive:true});
+function frame(now){requestAnimationFrame(frame);
+ if(document.hidden||document.body.classList.contains('in')||document.body.classList.contains('sv'))return;
+ const T=(now-t0)/1000,dark=document.documentElement.getAttribute('data-theme')!=='light';
+ if(now-act>2500||RM){tx=W*(.5+.3*Math.sin(T*.35));ty=H*(.42+.22*Math.cos(T*.27))}
+ cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;bx+=(tx-bx)*.04;by+=(ty-by)*.04;
+ c.clearRect(0,0,W,H);
+ const g1=c.createRadialGradient(bx,by,0,bx,by,Math.max(W,H)*.42);
+ g1.addColorStop(0,dark?'rgba(255,79,106,.20)':'rgba(255,79,106,.17)');g1.addColorStop(1,'rgba(255,79,106,0)');c.fillStyle=g1;c.fillRect(0,0,W,H);
+ const g2=c.createRadialGradient(W-bx*.6,H-by*.6,0,W-bx*.6,H-by*.6,Math.max(W,H)*.45);
+ g2.addColorStop(0,dark?'rgba(154,215,255,.13)':'rgba(31,120,180,.12)');g2.addColorStop(1,'rgba(154,215,255,0)');c.fillStyle=g2;c.fillRect(0,0,W,H);
+ rip=rip.filter(r=>now-r.t<1400);
+ const R=170,br=dark?[150,163,188]:[70,82,105],hr=dark?[255,95,120]:[232,52,86],hi=dark?[154,215,255]:[31,120,180];
+ for(let k=0;k<pts.length;k++){const p=pts[k];let x=p[0],y=p[1];
+  const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy);let f=d<R?Math.pow(1-d/R,2):0,ox=0,oy=0;
+  if(f>0){ox=dx/(d||1)*f*14;oy=dy/(d||1)*f*14}
+  let rf=0;for(const r of rip){const age=(now-r.t)/1400,rr=age*Math.max(W,H)*.55,ddx=x-r.x,ddy=y-r.y,dd=Math.hypot(ddx,ddy),w=Math.exp(-Math.pow((dd-rr)/46,2))*(1-age);if(w>.02){rf+=w;ox+=ddx/(dd||1)*w*9;oy+=ddy/(dd||1)*w*9}}
+  const amb=RM?0:Math.sin(T*1.1+x*.012+y*.016)*.35,e=Math.min(1,f+rf*.8),rad=1.15+amb*.5+e*3.1,
+   a=(dark?.26:.3)+e*.62,m=Math.min(1,e*1.15),col=hr,cc=rf>f?hi:col;
+  const rr=br[0]+(cc[0]-br[0])*m|0,gg=br[1]+(cc[1]-br[1])*m|0,bb=br[2]+(cc[2]-br[2])*m|0;
+  c.fillStyle='rgba('+rr+','+gg+','+bb+','+a.toFixed(3)+')';c.beginPath();c.arc(x+ox,y+oy,Math.max(.4,rad),0,6.2832);c.fill()}
+}
+requestAnimationFrame(frame)})();
+
+/* Cloud Atlas (light + dark presets): clouds rise from the bottom edge over a sky colour; the pointer pushes them like wind.
+   Re-created as a WebGL shader from the documented props; values below are the requested configuration. */
+(function(){const cv=$('#cloud');if(!cv)return;
+const BASE={height:.9,coverage:.45,scale:1,towers:1,wind:0,billow:1,speed:1,resolution:.36,cursorStrength:1,seed:0};
+const PRE={light:Object.assign({colors:['#FFFFFF','#E7F1FB'],backgroundColor:'#88dcf6',density:.61,opacity:.9,cursorRadius:.17},BASE),
+ dark:Object.assign({colors:['#445dc0','#273d79'],backgroundColor:'#0a0a0a',density:.55,opacity:.7,cursorRadius:.16},BASE)};
+let CFG=PRE.dark,cur='';
+let gl=null;try{gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'})}catch(e){}if(!gl)return;
+const hx=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)};
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS=`precision highp float;uniform vec2 R;uniform float T;uniform vec2 M;uniform vec2 V;
+uniform vec3 cLit,cCore,cBg;uniform float dens,op,rad,hgt,cov,scl,tow,wnd,bil,str,seed;
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+float field(vec2 p,float t){
+ vec2 q=p*vec2(2.1,2.3)/scl;q.x+=wnd*t*.05;q.y-=t*.03*bil;
+ float n=fbm(vec3(q+seed*7.,t*.12*bil));
+ float sky=(n3(vec3(p.x*1.6+seed*3.,2.5,0.))-.5)*2.*tow;
+ float top=hgt*.78+sky*.22;
+ float m=smoothstep(top,top-.5,p.y);
+ return n*1.35+m*.85-(1.-dens)*.55-(.5-cov)*.35;}
+void main(){
+ vec2 uv=gl_FragCoord.xy/R;float asp=R.x/R.y;vec2 p=vec2(uv.x*asp,uv.y);
+ vec2 m=vec2(M.x*asp,M.y);float d=length(p-m);float w=exp(-d*d/(rad*rad));
+ p-=V*w*.55*str;
+ float f=field(p,T);
+ float a=smoothstep(.62,.9,f)*op;
+ float fl=field(p+vec2(-.35,.6)*.035,T);
+ float lit=clamp((f-fl)*7.+.25,0.,1.);
+ float depth=smoothstep(.7,1.3,f);
+ vec3 col=mix(cCore,cLit,clamp(lit*(1.-depth*.5)+(1.-depth)*.35,0.,1.));
+ gl_FragColor=vec4(mix(cBg,col,a),1.);}`;
+function sh(t,src){const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+let pr;try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw 0}catch(e){return}
+gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n);
+function apply(th){CFG=PRE[th];cur=th;gl.uniform3fv(U('cLit'),hx(CFG.colors[0]));gl.uniform3fv(U('cCore'),hx(CFG.colors[1]));gl.uniform3fv(U('cBg'),hx(CFG.backgroundColor));
+[['dens',CFG.density],['op',CFG.opacity],['rad',CFG.cursorRadius],['hgt',CFG.height],['cov',CFG.coverage],['scl',CFG.scale],['tow',CFG.towers],['wnd',CFG.wind],['bil',CFG.billow],['str',CFG.cursorStrength],['seed',CFG.seed]].forEach(([k,v])=>gl.uniform1f(U(k),v))}
+const uR=U('R'),uT=U('T'),uM=U('M'),uV=U('V');
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){cv.width=Math.max(2,Math.round(innerWidth*CFG.resolution));cv.height=Math.max(2,Math.round(innerHeight*CFG.resolution));gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(uR,cv.width,cv.height)}
+size();addEventListener('resize',size);
+let mx=.5,my=.3,tx=.5,ty=.3,vx=0,vy=0,act=0,t0=performance.now(),ok=false;
+const mv=e=>{const q=e.touches?e.touches[0]:e;const nx=q.clientX/innerWidth,ny=1-q.clientY/innerHeight;vx+=(nx-tx)*1.4;vy+=(ny-ty)*1.4;tx=nx;ty=ny;act=performance.now()};
+addEventListener('pointermove',mv,{passive:true});addEventListener('touchmove',mv,{passive:true});
+function frame(now){requestAnimationFrame(frame);
+ if(document.hidden||document.body.classList.contains('in')||document.body.classList.contains('sv'))return;
+ const th=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';if(th!==cur)apply(th);
+ const T=RM?0:(now-t0)/1000*CFG.speed;
+ mx+=(tx-mx)*.2;my+=(ty-my)*.2;vx*=.94;vy*=.94;const L=.25;vx=Math.max(-L,Math.min(L,vx));vy=Math.max(-L,Math.min(L,vy));
+ gl.uniform1f(uT,T);gl.uniform2f(uM,mx,my);gl.uniform2f(uV,vx,vy);gl.drawArrays(gl.TRIANGLES,0,3);
+ if(!ok){ok=true;cv.classList.add('ok')}}
+requestAnimationFrame(frame)})();
+
+/* Pulse web (intro + survey): drifting nodes joined by links; heartbeats travel along them, the cursor wires into the web, clicks send a shockwave; colour follows scroll progress. */
+(function(){const cv=$('#web');if(!cv)return;const c=cv.getContext('2d');if(!c)return;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,PAL=[[110,180,255],[91,227,160],[255,176,96],[255,79,106]];
+let W=0,H=0,dpr=1,N=[],P=[],S=[],mx=-999,my=-999,tmx=-999,tmy=-999,last=performance.now(),LINK=135;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);LINK=W<600?105:140;
+ const n=Math.min(150,Math.round(W*H/7500));N=[];for(let i=0;i<n;i++)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,g:0,r:1.2+Math.random()*1.4});P=[]}
+size();addEventListener('resize',size);
+const mv=e=>{const q=e.touches?e.touches[0]:e;tmx=q.clientX;tmy=q.clientY;if(mx<-900){mx=tmx;my=tmy}};
+addEventListener('pointermove',mv,{passive:true});addEventListener('touchmove',mv,{passive:true});
+addEventListener('pointerdown',e=>{if(!document.body.classList.contains('in')&&!document.body.classList.contains('sv'))return;mv(e);S.push({x:e.clientX,y:e.clientY,t:performance.now()})},{passive:true});
+const mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function pal(u){u=Math.max(0,Math.min(.999,u))*(PAL.length-1);const i=Math.floor(u);return mixc(PAL[i],PAL[i+1],u-i)}
+function fire(a,b){P.push({a,b,t:0,sp:.9+Math.random()*.7})}
+function frame(now){requestAnimationFrame(frame);
+ const inn=document.body.classList.contains('in'),sv=document.body.classList.contains('sv');if(document.hidden||(!inn&&!sv))return;
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ let u;if(inn){const el=$('#intro');u=el&&el.scrollHeight>el.clientHeight?el.scrollTop/(el.scrollHeight-el.clientHeight):0}else u=.5+.5*Math.sin(now/5000);
+ const col=pal(u),C=(a)=>'rgba('+(col[0]|0)+','+(col[1]|0)+','+(col[2]|0)+','+a+')';
+ mx+=(tmx-mx)*.18;my+=(tmy-my)*.18;
+ c.clearRect(0,0,W,H);
+ S=S.filter(r=>now-r.t<1300);
+ for(const n of N){if(!RM){n.x+=n.vx*dt;n.y+=n.vy*dt;if(n.x<-20)n.x=W+20;else if(n.x>W+20)n.x=-20;if(n.y<-20)n.y=H+20;else if(n.y>H+20)n.y=-20;
+   const dx=n.x-mx,dy=n.y-my,d=Math.hypot(dx,dy);if(d<170&&d>1){const f=(1-d/170)*40*dt;n.x+=dx/d*f;n.y+=dy/d*f}}
+  n.g=Math.max(0,n.g-dt*1.6);
+  for(const r of S){const age=(now-r.t)/1300,rr=age*Math.max(W,H)*.6,d=Math.hypot(n.x-r.x,n.y-r.y);if(Math.abs(d-rr)<26)n.g=Math.max(n.g,1-age)}}
+ /* links */
+ c.lineWidth=1;const adj=N.map(()=>[]);
+ for(let i=0;i<N.length;i++){const a=N[i];for(let j=i+1;j<N.length;j++){const b=N[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<LINK){adj[i].push(j);adj[j].push(i);const k=1-d/LINK,g=Math.max(a.g,b.g);
+   c.strokeStyle=C((k*.34+g*.55*k).toFixed(3));c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}}
+ /* cursor wires */
+ if(mx>-900){for(let i=0;i<N.length;i++){const n=N[i],d=Math.hypot(n.x-mx,n.y-my);if(d<190){const k=1-d/190;c.strokeStyle=C((k*.7).toFixed(3));c.lineWidth=1+k;c.beginPath();c.moveTo(mx,my);c.lineTo(n.x,n.y);c.stroke();n.g=Math.max(n.g,k*.8);
+   if(!RM&&Math.random()<k*.03&&adj[i].length)fire(i,adj[i][Math.random()*adj[i].length|0])}}c.lineWidth=1}
+ /* ambient heartbeats */
+ if(!RM&&Math.random()<dt*5){const i=Math.random()*N.length|0;if(adj[i].length)fire(i,adj[i][Math.random()*adj[i].length|0])}
+ for(const r of S){if(Math.random()<.35){const i=Math.random()*N.length|0;if(!RM&&adj[i]&&adj[i].length&&N[i].g>.3)fire(i,adj[i][Math.random()*adj[i].length|0])}}
+ /* pulses */
+ const np=[];for(const p of P){p.t+=dt*p.sp;const a=N[p.a],b=N[p.b];if(p.t>=1){b.g=1;if(Math.random()<.55&&P.length<90){const nb=adj[p.b].filter(x=>x!==p.a);if(nb.length)np.push({a:p.b,b:nb[Math.random()*nb.length|0],t:0,sp:p.sp})}continue}
+  const x=a.x+(b.x-a.x)*p.t,y=a.y+(b.y-a.y)*p.t;const gr=c.createRadialGradient(x,y,0,x,y,12);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.3,C(.7));gr.addColorStop(1,C(0));c.fillStyle=gr;c.beginPath();c.arc(x,y,12,0,6.2832);c.fill();np.push(p)}
+ P=np;
+ /* nodes */
+ for(const n of N){const r=n.r+n.g*3.2;if(n.g>.05){const gr=c.createRadialGradient(n.x,n.y,0,n.x,n.y,r*5);gr.addColorStop(0,C((n.g*.6).toFixed(3)));gr.addColorStop(1,C(0));c.fillStyle=gr;c.beginPath();c.arc(n.x,n.y,r*5,0,6.2832);c.fill()}
+  c.fillStyle=n.g>.2?'rgba(255,255,255,'+(.55+n.g*.45).toFixed(2)+')':'rgba(220,228,240,.5)';c.beginPath();c.arc(n.x,n.y,r,0,6.2832);c.fill()}
+}
+requestAnimationFrame(frame)})();
+
+
+
+/* ---------- Welcome survey (always opens first) ---------- */
+const WANTS=['Lose fat','Build muscle','Fix my posture','Eat better','Build habits','More energy'];
+const EX=['None','No pain, just slouching'];
+const SV=[
+ {k:'name',t:'text',q:()=>'First, what should I call you?',h:'Your coach will use it. Stays on this device.',ph:'Your first name'},
+ {k:'wants',multi:1,c:{'Lose fat':['🔥','Drop body fat and keep your muscle.'],'Build muscle':['💪','Get stronger and add size.'],'Fix my posture':['🧍','Stand taller and ease aches from sitting.'],'Eat better':['🥗','Log meals and hit a calorie target.'],'Build habits':['✅','Make healthy routines stick.'],'More energy':['⚡','Sleep, move and feel awake all day.']},q:n=>`What do you want from Pulse${n?', '+n:''}?`,h:'Pick everything that applies.',o:WANTS},
+ {k:'stats',t:'stats',show:a=>a.wants.some(x=>['Lose fat','Build muscle','Eat better','More energy'].includes(x)),q:n=>`${n?n+', a':'A'} few numbers so I can set your calories`,h:'Optional. Leave blank to use a standard target.'},
+ {k:'diet',c:{'No rules':['🍽️','Eat everything.'],'Vegetarian':['🥗','No meat or fish.'],'Vegan':['🌱','Plant-based only.'],'High protein':['🥩','Protein at every meal.'],'Low carb':['🥑','Fewer carbs, more protein and fats.']},show:a=>a.wants.some(x=>['Lose fat','Build muscle','Eat better'].includes(x)),q:()=>'How do you like to eat?',o:['No rules','Vegetarian','Vegan','High protein','Low carb']},
+ {k:'pain',multi:1,c:{'Neck':['🙆','Stiff from screens or sleeping.'],'Shoulders':['🤷','Tight or rounded forward.'],'Upper back':['🧗','Hunched or achy between the blades.'],'Lower back':['🪑','Sore after sitting or lifting.'],'Hips':['🧘','Tight from sitting all day.'],'No pain, just slouching':['🙂','Nothing hurts, I just want to stand taller.']},show:a=>a.wants.includes('Fix my posture'),q:()=>'Where does your body complain most?',h:'The posture scan will look here first.',o:['Neck','Shoulders','Upper back','Lower back','Hips','No pain, just slouching']},
+ {k:'level',c:{'Beginner':['🌱','New to training, or coming back after a break.'],'Intermediate':['💪','You train regularly and know the main lifts.'],'Advanced':['🔥','Years of consistent, structured training.']},q:n=>`How experienced are you with training${n?', '+n:''}?`,o:['Beginner','Intermediate','Advanced']},
+ {k:'equip',c:{'Bodyweight':['🤸','No equipment, train anywhere.'],'Dumbbells':['🏋️','A pair or a rack at home.'],'Full gym':['🏢','Machines, barbells and cables.'],'Bands':['🎗️','Resistance bands and light gear.']},q:()=>'What can you train with?',o:['Bodyweight','Dumbbells','Full gym','Bands']},
+ {k:'days',num:1,c:{2:['🐢','Light and sustainable.'],3:['🚶','A solid routine for most people.'],4:['🏃','Balanced training and recovery.'],5:['🔥','A serious commitment.'],6:['🚀','Maximum volume with one rest day.']},s:' days',q:()=>'How many days a week can you realistically train?',h:'Pick what you will actually do, not what sounds good.',o:[2,3,4,5,6]},
+ {k:'min',num:1,c:{15:['⚡','A quick, focused session.'],30:['⏱️','The sweet spot for most days.'],45:['🏋️','Time for a full workout.'],60:['🏆','Long session with warm-up and stretching.']},s:' min',q:()=>'How long can each session be?',o:[15,30,45,60]},
+ {k:'tod',c:{'Morning':['🌅','Best before the day gets busy.'],'Midday':['☀️','Lunch break or early afternoon.'],'Evening':['🌙','After work or school.'],'It varies':['🔀','No fixed time.']},q:()=>'When do you have the most energy?',o:['Morning','Midday','Evening','It varies']},
+ {k:'sleep',c:{'8:00 PM':['🌆','Very early to bed.'],'9:00 PM':['🌙','Early to bed.'],'10:00 PM':['😴','A steady, early night.'],'11:00 PM':['🛏️','A common bedtime.'],'12:00 AM or later':['🦉','Midnight or later, a night owl.']},q:n=>`What time do you usually go to sleep${n?', '+n:''}?`,h:'Your daily plan will end here, with time to wind down first.',o:['8:00 PM','9:00 PM','10:00 PM','11:00 PM','12:00 AM or later']},
+ {k:'limits',multi:1,c:{'None':['✅','Nothing to work around.'],'Knees':['🦵','Avoid deep or high-impact moves.'],'Lower back':['🪑','Go easy on loaded bending.'],'Shoulders':['🤷','Limit overhead work.'],'Wrists':['✋','Avoid heavy gripping and planks.'],'Recent injury':['🩹','Keep it gentle and check with a professional.']},q:()=>'Anything I should work around?',h:'Pick all that apply.',o:['None','Knees','Lower back','Shoulders','Wrists','Recent injury']}
+];
+const BLANK=()=>({name:'',wants:[],stats:{age:'',h:'',w:'',sex:''},diet:'',pain:[],level:'',equip:'',days:0,min:0,tod:'',sleep:'',limits:[],style:''});
+let sv;
+const vis=()=>SV.filter(s=>!s.show||s.show(sv.a));
+const svOk=(q,v)=>q.t==='text'?String(v).trim().length>0:q.t==='stats'?true:q.multi?v.length>0:q.num?v>0:!!v;
+function startSurvey(){
+  const p=JSON.parse(JSON.stringify(st.prof||{}));
+  sv={i:0,a:Object.assign(BLANK(),p)};sv.a.stats=Object.assign(BLANK().stats,p.stats||{});
+  document.body.classList.add('sv');gf&&gf.set('brightness',1);svRender();scrollTo(0,0);
+}
+function planKcal(a){
+  const s=a.stats,age=+s.age,h=+s.h,w=+s.w,use=SV.find(x=>x.k==='stats').show(a);
+  if(use&&age>0&&h>0&&w>0){
+    const off=s.sex==='Male'?5:s.sex==='Female'?-161:-78,bmr=10*w+6.25*h-5*age+off,tdee=bmr*(1.25+.075*(a.days||3));
+    const adj=a.wants.includes('Lose fat')?-400:a.wants.includes('Build muscle')?250:0;
+    return{kcal:Math.max(1200,Math.round((tdee+adj)/50)*50),est:true};
+  }
+  return{kcal:st.kcal||2200,est:false};
+}
+const calmMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function svAnim(key){
+  if(sv.shown===key)return;sv.shown=key;
+  try{if(calmMo())return;
+    if(!window.Motion){
+      const run=(q,d0)=>document.querySelectorAll(q).forEach((el,i)=>el.animate([{opacity:0},{opacity:1}],{duration:350,delay:d0+i*40,easing:'ease-out',fill:'backwards'}));
+      run('#survey .svin>h1, #survey .svin>p',0);run('#survey .svo button, #survey .svc button, #survey .svs .svi, #survey .svf .svi, #survey .svr',100);return}
+    const{animate,stagger}=Motion;
+    animate('#survey .svin>h1, #survey .svin>p',{opacity:[0,1]},{duration:.35});
+    animate('#survey .svo button, #survey .svc button, #survey .svs .svi, #survey .svf .svi, #survey .svr',{opacity:[0,1]},{duration:.35,delay:stagger(.04,{startDelay:.1})});
+  }catch(e){}
+}
+function svCount(n){
+  try{if(calmMo())return;const el=[...document.querySelectorAll('#survey .svr b')].find(b=>/kcal/.test(b.textContent));if(!el)return;
+    const t=el.textContent,t0=performance.now(),tick=now=>{const k=Math.min(1,(now-t0)/1200),e=1-(1-k)**3;el.textContent=k<1?t.replace(/^\d+/,Math.round(n*e)):t;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  }catch(e){}
+}
+function svRender(){
+  const V=vis(),a=sv.a,nm=a.name.trim()?esc(a.name.trim()):'';
+  if(sv.i>=V.length)return svSummary();
+  const q=V[sv.i],v=a[q.k],ok=svOk(q,v);
+  const intro=sv.i===0?(st.survey&&st.name?`Welcome back, ${esc(st.name)}. Update your answers or skip ahead.`:'Welcome to Pulse. A few quick questions so your coach starts with a plan made for you.'):'';
+  let body;
+  if(q.t==='text')body=`<div class="svf"><input class="svi big" type="text" data-k="${q.k}" maxlength="24" autocomplete="given-name" placeholder="${q.ph}" value="${esc(v)}" aria-label="${q.ph}"></div>`;
+  else if(q.t==='stats')body=`<div class="svs">${[['age','Age'],['h','Height cm'],['w','Weight kg']].map(([k,l])=>`<input class="svi" type="text" inputmode="numeric" maxlength="3" data-s="${k}" placeholder="${l}" aria-label="${l}" value="${esc(a.stats[k])}">`).join('')}</div>
+   <div class="svo sx">${['Male','Female','Prefer not to say'].map(o=>`<button data-sex="${o}" aria-pressed="${a.stats.sex===o}" class="${a.stats.sex===o?'on':''}">${o}</button>`).join('')}</div>`;
+  else if(q.c)body=`<div class="svc" role="${q.multi?'group':'radiogroup'}" aria-label="${esc(q.k)}">${q.o.map(o=>{const on=q.multi?v.includes(o):v==o;return`<button role="${q.multi?'checkbox':'radio'}" aria-checked="${on}" data-o="${o}" class="${on?'on':''}"><span class="em" aria-hidden="true">${q.c[o][0]}</span><span><b>${o}${q.s||''}</b><small>${q.c[o][1]}</small></span></button>`}).join('')}</div>`;
+  else body=`<div class="svo" style="--m:${q.o.length<=3?1:2};--c:${q.o.length===6?3:q.o.length}">${q.o.map(o=>{const on=q.multi?v.includes(o):v==o;return`<button data-o="${o}" aria-pressed="${on}" class="${on?'on':''}">${o}${q.s||''}</button>`}).join('')}</div>`;
+  $('#survey').innerHTML=`<div class="svin"><div class="svp"><i style="width:${(sv.i+1)/(V.length+1)*100}%"></i></div>
+  <p class="sm" style="margin:0;opacity:.8">${intro}${intro?' ':''}Question ${sv.i+1}</p>
+  <h1>${q.q(nm)}</h1>${q.h?`<p style="margin:0;opacity:.75">${q.h}</p>`:''}${body}
+  <div class="svn">${sv.i?'<button class="btn ghost" data-sv="back">Back</button>':''}<button class="btn grow" data-sv="next" ${ok?'':'disabled'}>${q.t==='stats'&&!a.stats.age&&!a.stats.h&&!a.stats.w?'Skip':'Continue'}</button></div>
+  ${sv.i===0&&st.survey?'<button class="svk" data-sv="skip">Skip, open my plan</button>':''}</div>`;
+  if(q.t==='text'&&!st.survey)setTimeout(()=>{const i=$('#survey .svi');i&&i.focus()},50);
+  svAnim('s'+sv.i);
+}
+function svSummary(){
+  const a=sv.a,n=esc(a.name.trim()),p=planKcal(a),care=[...a.limits,...a.pain].filter(x=>!EX.includes(x));
+  const rows=[['Focus',a.wants.join(', ')],['Training',`${a.days} days a week, ${a.min} min, ${a.equip.toLowerCase()}`+(a.tod&&a.tod!=='It varies'?`, in the ${a.tod.toLowerCase()}`:'')],
+   ['Daily calories',`${p.kcal} kcal`+(p.est?' (estimated from your numbers)':' (standard target, change it in Fuel)')]];
+  if(a.sleep)rows.push(['Bedtime',a.sleep]);
+  if(a.diet&&a.diet!=='No rules'&&SV.find(x=>x.k==='diet').show(a))rows.push(['Eating',a.diet]);
+  if(care.length)rows.push(['Working around',care.join(', ')]);
+  $('#survey').innerHTML=`<div class="svin"><div class="svp"><i style="width:100%"></i></div>
+  <p class="sm" style="margin:0;opacity:.8">All set</p><h1>${n}, your plan is ready.</h1>
+  <div class="svsum">${rows.map(([k,v])=>`<div class="svr"><span style="opacity:.7">${k}</span><b style="text-align:right">${esc(v)}</b></div>`).join('')}</div>
+  <div class="svn"><button class="btn ghost" data-sv="back">Back</button><button class="btn grow" data-sv="done">Open Pulse</button></div></div>`;
+  svAnim('sum');svCount(p.kcal);
+}
+$('#survey').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const V=vis(),q=V[sv.i],d=b.dataset;
+  if(d.sex!==undefined){sv.a.stats.sex=sv.a.stats.sex===d.sex?'':d.sex;svRender()}
+  else if(d.o!==undefined){const val=q.num?+d.o:d.o;
+    if(q.multi){const arr=sv.a[q.k],i=arr.indexOf(val);
+      if(i>=0)arr.splice(i,1);else{if(EX.includes(val))arr.length=0;else EX.forEach(x=>{const j=arr.indexOf(x);j>=0&&arr.splice(j,1)});arr.push(val)}}
+    else sv.a[q.k]=val;
+    svRender()}
+  else if(d.sv==='back'){sv.i=Math.max(0,sv.i-1);svRender()}
+  else if(d.sv==='next'){sv.i++;svRender();scrollTo(0,0)}
+  else if(d.sv==='skip'){document.body.classList.remove('sv');gf&&gf.set('brightness',.7);scrollTo(0,0)}
+  else if(d.sv==='done')svDone();
+});
+$('#survey').addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.k)sv.a[d.k]=t.value;
+  else if(d.s){t.value=t.value.replace(/\D/g,'');sv.a.stats[d.s]=t.value;const nb=$('#survey [data-sv=next]'),s=sv.a.stats;if(nb)nb.textContent=(s.age||s.h||s.w)?'Continue':'Skip'}
+  const q=vis()[sv.i],nb=$('#survey [data-sv=next]');if(q&&nb)nb.disabled=!svOk(q,sv.a[q.k]);
+});
+$('#survey').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const nb=$('#survey [data-sv=next]');if(nb&&!nb.disabled)nb.click()}});
+function svDone(){
+  const a=sv.a,w=a.wants,n=a.name.trim(),first=!st.survey,p=planKcal(a);a.style=a.style||'Friendly';
+  const GM={'Lose fat':'Lose fat','Build muscle':'Build strength','More energy':'Endurance','Fix my posture':'Mobility'};
+  Object.assign(st,{survey:1,prof:JSON.parse(JSON.stringify(a)),name:n,wants:w,level:a.level,equip:a.equip,min:a.min,days:a.days,tod:a.tod,sleep:a.sleep,limits:a.limits,pain:a.pain,diet:a.diet,style:a.style,goal:GM[w[0]]||'Build strength',kcal:p.kcal});
+  const add=(k,t)=>{if(!st.habits.some(h=>h.name===t))st.habits.push({id:Date.now()+t.length,name:t,d:{}})};
+  if(w.includes('Fix my posture'))add(0,'Posture reset: 1 minute');
+  if(w.includes('Eat better')||w.includes('Lose fat')||w.includes('Build muscle'))add(0,'Log every meal');
+  if(w.includes('More energy'))add(0,'Sleep 7+ hours');
+  if(a.tod&&a.tod!=='It varies')add(0,`Train in the ${a.tod.toLowerCase()}`);
+  const open={'Tough love':`${n}, no excuses. I’ll hold you to ${a.days} sessions a week.`,'Friendly':`Hey ${n}, glad you’re here.`,'Calm and science-based':`Hi ${n}. We’ll keep this steady and evidence-based.`,'High energy':`${n}! Let’s go!`}[a.style];
+  const care=[...a.limits,...a.pain].filter(x=>!EX.includes(x));
+  const msg=`${open} You want to ${w.join(', ').toLowerCase()}.${care.length?` I’ll work around your ${care.join(', ').toLowerCase()}.`:''} Your first ${a.min}-minute session is waiting in Train.`;
+  st.hello=today();if(first)st.chat=[{r:'assistant',c:msg}];else st.chat.push({r:'assistant',c:`Plan updated. ${msg}`});
+  save();document.body.classList.remove('sv');gf&&gf.set('brightness',.7);
+  tab=({'Fix my posture':'train','Eat better':'fuel','Build habits':'habits'})[w[0]]||'coach';
+  nav();render();scrollTo(0,0);
+}
+/* ---------- Custom cursor (mouse and trackpad only) ---------- */
+(function(){
+  if(!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const de=document.documentElement,ring=document.getElementById('cur'),dot=document.getElementById('cdot');
+  de.classList.add('cc');
+  let x=-100,y=-100,rx=-100,ry=-100;
+  const HOV='button,a,[data-in],[role=radio],[role=checkbox],.chip,summary';
+  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;x=e.clientX;y=e.clientY;de.classList.add('cshow')},{passive:true});
+  document.addEventListener('pointerover',e=>{const t=e.target;
+    de.classList.toggle('chov',!!(t.closest&&t.closest(HOV)));
+    de.classList.toggle('cin',!!(t.closest&&t.closest('input,textarea')))});
+  addEventListener('pointerdown',()=>de.classList.add('cdown'));
+  addEventListener('pointerup',()=>de.classList.remove('cdown'));
+  document.documentElement.addEventListener('pointerleave',()=>de.classList.remove('cshow'));
+  (function loop(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;
+    ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;dot.style.transform=`translate3d(${x}px,${y}px,0)`;
+    requestAnimationFrame(loop)})();
+})();
+/* ---------- ECG monitor: a sweeping trace that draws real heartbeat waves ---------- */
+let ecgOn=false;
+function startEcg(){
+  const cv=document.querySelector('canvas.ecg');if(!cv)return;
+  const ctx=cv.getContext('2d');let hc=null,hx=null;let W=0,H=0,dpr=1,x=0,lastY=null,beatW=300,t0=0;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const g=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+  const R=(a,b)=>a+Math.random()*(b-a);
+  let beats=[],wander=0,wphase=0,lastMode=-1;
+  // every sweep picks a different rhythm: calm, fast, irregular or strong
+  const MODES=[
+    {w:[260,360],a:[.8,1.1],p:[.8,1.3],t:[.8,1.2],ect:0},
+    {w:[140,200],a:[.55,.95],p:[.3,.8],t:[.4,.8],ect:.05},
+    {w:[150,390],a:[.4,1.3],p:[.2,1.4],t:[.5,1.6],ect:.3},
+    {w:[210,300],a:[1.05,1.5],p:[.9,1.6],t:[1.2,2],ect:.08}];
+  function makeBeats(){
+    let m;do{m=Math.floor(Math.random()*MODES.length)}while(m===lastMode);lastMode=m;const M=MODES[m];
+    wander=R(0,H*.06);wphase=R(0,6.28);beats=[];let st=-R(0,120);
+    while(st<W+420){const early=Math.random()<M.ect,wd=early?R(M.w[0]*.6,M.w[0]):R(M.w[0],M.w[1]);
+      // each spike gets its own character: sharp, wide, notched, double or flipped
+      const r=Math.random();let rw=R(.8,1.25),sd=R(.15,.5),qd=R(.05,.25),dbl=0,inv=early?R(1.15,1.6):1,k=1;
+      if(r<.2){rw=R(.5,.7);k=R(1.15,1.4);sd=R(.3,.6)}                 // tall and sharp
+      else if(r<.36){rw=R(1.8,2.6);k=R(.7,.9);sd=R(.05,.2);qd=0}     // wide and rounded
+      else if(r<.54){dbl=R(.5,.85);sd=R(.1,.3)}                      // double peak
+      else if(r<.62&&m!==0){inv=-R(.5,.9);sd=R(.05,.15)}             // flipped
+      beats.push({s:st,w:wd,amp:(early?R(.45,.8):R(M.a[0],M.a[1]))*k,p:R(M.p[0],M.p[1]),tw:R(M.t[0],M.t[1]),qs:R(.9,1.2),rw,sd,qd,dbl,inv});st+=wd}}
+  const wave=(t,b)=>{const w=b.qs*b.rw;return 0.11*b.p*g(t,.17,.04)-b.qd*g(t,.285,.012*w)+b.inv*g(t,.31,.012*w)+b.dbl*g(t,.34,.012*w)-b.sd*g(t,.338+(b.dbl?.035:0),.013*w)+0.24*b.tw*g(t,.56,.06)};
+  const yAt=px=>{let b=beats[0];for(let i=0;i<beats.length;i++){if(beats[i].s<=px)b=beats[i];else break}
+    const y=H*.62-wave((px-b.s)/b.w,b)*b.amp*H*.46+Math.sin(px*.011+wphase)*wander;return Math.max(4,Math.min(H-4,y))};
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth||300;H=cv.clientHeight||110;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(hc){hc.width=cv.width;hc.height=cv.height;hx.setTransform(dpr,0,0,dpr,0,0)}x=0;lastY=null;makeBeats()}
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){hc=document.createElement('canvas');hc.className='ecg';hc.setAttribute('aria-hidden','true');cv.after(hc);hx=hc.getContext('2d')}
+  size();addEventListener('resize',size);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  function seg(x1,x2){
+    ctx.strokeStyle='#ff4f6a';ctx.lineWidth=2.6;ctx.shadowColor='#ff4f6a';ctx.shadowBlur=10;
+    ctx.beginPath();let py=lastY==null?yAt(x1):lastY;ctx.moveTo(x1,py);
+    for(let px=x1+.5;px<=x2;px+=.5){py=yAt(px);ctx.lineTo(px,py)}
+    ctx.stroke();lastY=py;ctx.shadowBlur=0;
+  }
+  if(calm){seg(0,W);return}
+  ecgOn=true;
+  function frame(now){
+    if(!ecgOn)return;requestAnimationFrame(frame);
+    if(document.hidden){t0=0;return}
+    const dt=Math.min(.05,t0?(now-t0)/1000:1/60);t0=now;
+    const nx=x+dt*150;
+    // fade older trace, erase a gap ahead of the head, like a monitor sweep
+    ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.035)';ctx.fillRect(0,0,W,H);
+    ctx.clearRect(nx,0,36,H);
+    ctx.globalCompositeOperation='source-over';
+    if(nx>=W){seg(x,W);x=0;lastY=null;makeBeats();ctx.clearRect(0,0,36,H)}else{seg(x,nx);x=nx}
+    // glowing head
+    hx.clearRect(0,0,W,H);hx.fillStyle='#fff';hx.shadowColor='#ff4f6a';hx.shadowBlur=16;hx.beginPath();hx.arc(x,yAt(x),3.2,0,6.283);hx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+/* ---------- Intro (Lenis smooth scroll) ---------- */
+let lenis=null,introOn=false;
+function introScroll(){
+  const w=$('#intro'),p=w.scrollTop/Math.max(1,w.scrollHeight-w.clientHeight);
+  $('#ipbar').style.width=p*100+'%';
+  if(gf){gf.set('twist',1.2+p*2.4);gf.set('persp',.65-p*.45);gf.set('rot',(18+p*50)*Math.PI/180)}
+}
+function startIntro(){
+  document.body.classList.add('in');introOn=true;gf&&gf.set('brightness',1);
+  const w=$('#intro');w.scrollTop=0;$('#iskip').style.display='block';startEcg();
+  try{if(window.Lenis){
+    lenis=new Lenis({wrapper:w,content:$('#introc'),duration:1.15,smoothWheel:true});w.classList.add('lenis-on');
+    const raf=t=>{if(!introOn)return;lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
+    lenis.on('scroll',introScroll);
+  }}catch(e){lenis=null;w.classList.remove('lenis-on')}
+  if(!lenis)w.addEventListener('scroll',introScroll,{passive:true});
+  const rv=[...w.querySelectorAll('.rv')],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(window.gsap&&window.ScrollTrigger&&!calm){
+    gsap.registerPlugin(ScrollTrigger);
+    if(lenis)lenis.on('scroll',ScrollTrigger.update);
+    const T=(trigger,o)=>Object.assign({trigger,scroller:w},o||{});
+    const h=w.querySelector('.hero h1');
+    h.innerHTML=[...h.textContent].map(c=>`<span class="ch" style="display:inline-block">${c}</span>`).join('');
+    gsap.from('.hero .ch',{yPercent:120,opacity:0,duration:1.1,stagger:.07,ease:'power4.out',delay:.15});
+    gsap.to(h,{scale:.8,opacity:0,y:-60,ease:'none',scrollTrigger:T('.hero',{start:'top top',end:'bottom top',scrub:true})});
+    w.querySelectorAll('.sec h2').forEach(h2=>{
+      h2.classList.remove('rv');
+      h2.innerHTML=h2.textContent.split(' ').map(x=>`<span class="w"><span class="wi">${x}</span></span>`).join(' ');
+      gsap.from(h2.querySelectorAll('.wi'),{yPercent:115,duration:.9,stagger:.09,ease:'power4.out',scrollTrigger:T(h2,{start:'top 88%',once:true})});
+    });
+    [...w.querySelectorAll('.rv')].forEach(el=>{el.classList.add('g');
+      gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:T(el,{start:'top 88%',once:true})})});
+    gsap.from('.chatm .bb',{opacity:0,scale:.9,x:(i,el)=>el.classList.contains('u')?50:-50,duration:.6,stagger:.6,ease:'power3.out',scrollTrigger:T('.chatm',{start:'top 80%',once:true})});
+    gsap.from('.ft',{scale:0,opacity:0,duration:.6,stagger:.25,ease:'back.out(2.2)',scrollTrigger:T('.phone',{start:'top 75%',once:true})});
+    gsap.fromTo('.phone svg',{rotation:-14},{rotation:14,ease:'none',scrollTrigger:T('.phone',{start:'top bottom',end:'bottom top',scrub:true})});
+    gsap.to('.phonewrap',{y:-40,ease:'none',scrollTrigger:T('.phonewrap',{start:'top bottom',end:'bottom top',scrub:true})});
+    gsap.fromTo('.bt',{xPercent:6},{xPercent:-45,ease:'none',scrollTrigger:T('.band',{start:'top bottom',end:'bottom top',scrub:true})});
+    const sc=$('#score');
+    gsap.fromTo('.ringp',{strokeDashoffset:100},{strokeDashoffset:18,ease:'none',scrollTrigger:T('.ring',{start:'top 85%',end:'center 45%',scrub:.6,onUpdate:s=>{sc.textContent=Math.round(s.progress*82)}})});
+    gsap.fromTo('.stepline i',{scaleY:0},{scaleY:1,ease:'none',scrollTrigger:T('.steps',{start:'top 70%',end:'bottom 60%',scrub:true})});
+    gsap.from('.sn',{scale:0,duration:.5,stagger:.3,ease:'back.out(2.5)',scrollTrigger:T('.steps',{start:'top 75%',once:true})});
+    gsap.fromTo('.shk',{y:-8},{y:0,duration:.7,ease:'bounce.out',scrollTrigger:T('.lock',{start:'top 80%',once:true})});
+    const pal=[['#5ea8ff','#7be0c8'],['#9ad7ff','#ff4f6a'],['#ffd166','#ff4f6a'],['#5be3a0','#9ad7ff'],['#ff4f6a','#ffd166'],['#9ad7ff','#5be3a0'],['#5be3a0','#ff4f6a'],['#ff4f6a','#9ad7ff']];
+    w.querySelectorAll('.sec').forEach((sec,i)=>ScrollTrigger.create(T(sec,{start:'top 55%',end:'bottom 55%',onToggle:s=>{if(s.isActive&&gf){gf.set('glow',pal[i%pal.length][0]);gf.set('second',pal[i%pal.length][1])}}})));
+    const cta=w.querySelector('.cta');
+    if(cta&&matchMedia('(pointer:fine)').matches){const qx=gsap.quickTo(cta,'x',{duration:.4}),qy=gsap.quickTo(cta,'y',{duration:.4});
+      cta.addEventListener('pointermove',e=>{const r=cta.getBoundingClientRect();qx((e.clientX-r.left-r.width/2)*.25);qy((e.clientY-r.top-r.height/2)*.25)});
+      cta.addEventListener('pointerleave',()=>{qx(0);qy(0)})}
+    // rotating word in the hero line
+    const ri=w.querySelector('.ri');
+    if(ri){const tl=gsap.timeline({repeat:-1});for(let k=1;k<=4;k++)tl.to(ri,{yPercent:-20*k,duration:.6,ease:'power3.inOut'},'+=1.3');tl.set(ri,{yPercent:0})}
+    // manifesto: words light up as you scroll
+    const mf=$('#mf');
+    mf.innerHTML=mf.textContent.split(' ').map(x=>`<span class="mw">${x}</span>`).join(' ');
+    gsap.fromTo('.mw',{opacity:.15},{opacity:1,stagger:.12,ease:'none',scrollTrigger:T(mf,{start:'top 80%',end:'bottom 45%',scrub:true})});
+    // phone tilts in 3D
+    gsap.fromTo('.phone',{rotationY:-24,transformPerspective:800},{rotationY:24,ease:'none',scrollTrigger:T('.phone',{start:'top bottom',end:'bottom top',scrub:true})});
+    // second band runs the other way
+    gsap.fromTo('.band.rev .bt',{xPercent:-45},{xPercent:5,ease:'none',scrollTrigger:T('.band.rev',{start:'top bottom',end:'bottom top',scrub:true})});
+    // workouts: wipe in, then tick each exercise
+    gsap.fromTo('#dm1',{clipPath:'inset(0 100% 0 0 round 22px)'},{clipPath:'inset(0 0% 0 0 round 22px)',duration:1,ease:'power3.inOut',clearProps:'clipPath',scrollTrigger:T('#dm1',{start:'top 85%',once:true})});
+    gsap.from('#dm1 .ck path',{strokeDashoffset:1,duration:.4,stagger:.35,delay:.7,ease:'power2.out',scrollTrigger:T('#dm1',{start:'top 85%',once:true})});
+    // meals: card flips up, bars fill, calories count up
+    gsap.from('#dm2',{opacity:0,rotationX:-40,transformPerspective:800,transformOrigin:'50% 0%',duration:1,ease:'power3.out',scrollTrigger:T('#dm2',{start:'top 85%',once:true})});
+    gsap.from('#dm2 .mb i',{scaleX:0,duration:1.1,stagger:.15,delay:.4,ease:'power3.out',scrollTrigger:T('#dm2',{start:'top 85%',once:true})});
+    const kc=$('#kc'),ko={v:0};
+    gsap.to(ko,{v:1840,duration:1.6,delay:.4,ease:'power2.out',onUpdate:()=>{kc.textContent=Math.round(ko.v)},scrollTrigger:T('#dm2',{start:'top 85%',once:true})});
+    // habits: card zooms in, days pop one by one, streak counts
+    gsap.from('#dm3',{opacity:0,scale:.85,duration:.8,ease:'back.out(1.6)',scrollTrigger:T('#dm3',{start:'top 88%',once:true})});
+    gsap.from('#dm3 .hd span',{scale:0,duration:.45,stagger:.12,delay:.4,ease:'back.out(3)',scrollTrigger:T('#dm3',{start:'top 88%',once:true})});
+    const sk=$('#stk'),so={v:0};
+    gsap.to(so,{v:6,duration:.9,delay:.5,ease:'none',onUpdate:()=>{sk.textContent=Math.round(so.v)},scrollTrigger:T('#dm3',{start:'top 88%',once:true})});
+    // final call to action: glow grows as you arrive
+    gsap.fromTo('.cta-bg',{scale:.1},{scale:1,ease:'none',scrollTrigger:T('.cta-sec',{start:'top 80%',end:'center center',scrub:true})});
+    ScrollTrigger.refresh();
+  }else{
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{root:w,threshold:.2});
+    rv.forEach(el=>io.observe(el));
+    const hh=w.querySelector('.hero h1');if(hh&&!calm)hh.classList.add('rise');
+  }
+  introScroll();
+}
+function endIntro(){
+  introOn=false;ecgOn=false;document.querySelectorAll('canvas.ecg').forEach((c,i)=>{if(i)c.remove()});try{lenis&&lenis.destroy()}catch(e){}lenis=null;try{window.ScrollTrigger&&ScrollTrigger.getAll().forEach(t=>t.kill())}catch(e){}try{window.gsap&&gsap.killTweensOf('.ri')}catch(e){}
+  $('#intro').removeEventListener('scroll',introScroll);$('#iskip').style.display='none';$('#ipbar').style.width='0';
+  document.body.classList.remove('in');
+  gf&&(gf.set('twist',1.2),gf.set('persp',.65),gf.set('rot',18*Math.PI/180));gf&&(gf.set('glow','#ff4f6a'),gf.set('second','#9ad7ff'));
+  startSurvey();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(b)endIntro()});
+nav();render();
+const boot=()=>{try{startIntro()}catch(e){document.body.classList.remove('in');try{startSurvey()}catch(e2){document.body.classList.remove('sv')}}};
+Promise.race([loadLibs(),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(boot);
+</script>
+</body>
+</html>

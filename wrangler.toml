@@ -1,0 +1,13 @@
+# Cloudflare Workers config. Not used by Vercel.
+name = "pulse-coach"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# Optional settings (secrets go in `npx wrangler secret put NAME`, never here):
+# [vars]
+# COACH_MODEL = "claude-opus-5-5"
