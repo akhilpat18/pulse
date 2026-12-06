@@ -8,13 +8,13 @@
     "deploy:cf": "wrangler deploy",
     "test": "node test/coach.test.js"
   },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0"
-  },
   "devDependencies": {
     "wrangler": "^4.0.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0"
   }
 }

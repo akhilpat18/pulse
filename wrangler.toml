@@ -10,4 +10,4 @@ not_found_handling = "single-page-application"
 
 # Optional settings (secrets go in `npx wrangler secret put NAME`, never here):
 # [vars]
-# COACH_MODEL = "claude-opus-5-5"
+# GEMINI_MODEL = "gemini-3.8-flash"

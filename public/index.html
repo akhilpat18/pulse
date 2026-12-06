@@ -283,7 +283,7 @@ st=Object.assign({goal:'Build strength',level:'Beginner',equip:'Bodyweight',min:
  meals:{},posture:[],workout:null,chat:[],survey:0,wants:[],hard:'',name:'',days:3,tod:'',limits:[],pain:[],diet:'',style:'Friendly',prof:null},st||{});
 const save=()=>{try{localStorage.setItem('pulse',JSON.stringify(st))}catch(e){}};
 
-/* ---------- Claude (through this site's /api/coach endpoint, which holds the API key) ---------- */
+/* ---------- AI coach (Gemini, through this site's /api/coach endpoint, which holds the API key) ---------- */
 let IMG=true,busy=false;
 async function getS(){return true}
 const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej({code:'bad_image'});r.readAsDataURL(b)});
@@ -317,7 +317,7 @@ async function ask(p,o={}){
   if(!text.trim())throw{code:'empty'};
   return o.json?parseJSON(text):{text};
 }
-const ERR={rate_limited:'The coach is busy right now. Wait a moment and try again.',not_configured:'The coach isn’t set up yet: the server has no working Anthropic API key.',bad_access_code:'That access code didn’t work. Send your message again to re-enter it.',refused:'The coach can’t help with that one. Try asking another way.',invalid_json:'The coach’s answer came back in the wrong shape. Try again.',offline:'Couldn’t reach the coach. Check your connection and try again.',bad_request:'That request was too large or malformed. Try a shorter message or clear the chat.',bad_image:'Couldn’t read that photo. Try again.'};
+const ERR={rate_limited:'The coach is busy or has hit its free usage limit. Wait a minute and try again.',not_configured:'The coach isn’t set up yet: the server has no working Gemini API key.',bad_access_code:'That access code didn’t work. Send your message again to re-enter it.',refused:'The coach can’t help with that one. Try asking another way.',invalid_json:'The coach’s answer came back in the wrong shape. Try again.',offline:'Couldn’t reach the coach. Check your connection and try again.',bad_request:'That request was too large or malformed. Try a shorter message or clear the chat.',bad_image:'Couldn’t read that photo. Try again.'};
 const errMsg=e=>(e&&ERR[e.code])||'Something went wrong. Try again.';
 
 /* ---------- Camera ---------- */

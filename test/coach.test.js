@@ -1,54 +1,65 @@
-// Runs handleCoach against a fake Anthropic API (no key or network needed): node test/coach.test.js
+// Runs handleCoach against a fake Gemini API (no key or network needed): node test/coach.test.js
 import assert from "node:assert/strict";
 import { handleCoach } from "../lib/coach.js";
 
-const sse = (events) =>
-  events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join("");
-const reply = (text, stop = "end_turn") =>
-  sse([
-    { type: "message_start", message: { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-5", content: [], stop_reason: null, usage: { input_tokens: 5, output_tokens: 0 } } },
-    { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
-    ...text.map((t) => ({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } })),
-    { type: "content_block_stop", index: 0 },
-    { type: "message_delta", delta: { stop_reason: stop }, usage: { output_tokens: 3 } },
-    { type: "message_stop" },
-  ]);
+const chunk = (text, finishReason) => ({
+  candidates: [{ content: { role: "model", parts: text == null ? [] : [{ text }] }, ...(finishReason ? { finishReason } : {}), index: 0 }],
+});
+const sse = (chunks) => chunks.map((c) => `data: ${JSON.stringify(c)}\r\n\r\n`).join("");
 
-let lastBody;
-const fakeFetch = (respond) => async (url, init) => {
-  lastBody = JSON.parse(init.body);
-  return respond(url, init);
+let lastUrl, lastBody;
+const fake = (respond) => {
+  globalThis.fetch = async (url, init) => {
+    lastUrl = String(url);
+    lastBody = JSON.parse(init.body);
+    return respond();
+  };
 };
-const ok = (body) => () => new Response(body, { headers: { "content-type": "text/event-stream" } });
+const ok = (chunks) => () => new Response(sse(chunks), { headers: { "content-type": "text/event-stream" } });
+const apiErr = (code, status, message) => () =>
+  new Response(JSON.stringify({ error: { code, status, message } }), { status: code, headers: { "content-type": "application/json" } });
+
 const req = (body, headers = {}) =>
   new Request("http://x/api/coach", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
 const lines = async (res) => (await res.text()).trim().split("\n").map((l) => JSON.parse(l));
-const env = { ANTHROPIC_API_KEY: "test-key" };
+const env = { GEMINI_API_KEY: "test-key" };
 
 // 1. streams text, sends the right request
-let res = await handleCoach(req({ messages: [{ role: "assistant", content: "Hi!" }, { role: "user", content: "Plan my day" }] }), env, { fetch: fakeFetch(ok(reply(["Morning: ", "walk."]))) });
+fake(ok([chunk("Morning: "), chunk("walk.", "STOP")]));
+let res = await handleCoach(req({ messages: [{ role: "assistant", content: "Hi!" }, { role: "user", content: "Plan my day" }] }), env);
 assert.equal(res.status, 200);
-assert.deepEqual(await lines(res), [{ t: "Morning: " }, { t: "walk." }, { done: true, stop: "end_turn" }]);
-assert.equal(lastBody.model, "claude-opus-5-5");
-assert.equal(lastBody.fallbacks, "default");
-assert.deepEqual(lastBody.messages, [{ role: "user", content: "Plan my day" }], "leading assistant turn dropped");
+assert.deepEqual(await lines(res), [{ t: "Morning: " }, { t: "walk." }, { done: true, stop: "stop" }]);
+assert.match(lastUrl, /models\/gemini-3\.8-flash:streamGenerateContent/);
+assert.deepEqual(lastBody.contents, [{ role: "user", parts: [{ text: "Plan my day" }] }], "leading assistant turn dropped");
+assert.match(JSON.stringify(lastBody.systemInstruction), /You are Pulse/);
 
-// 2. image goes on the last user turn
-res = await handleCoach(req({ messages: [{ role: "user", content: "Check my form" }], images: [{ media_type: "image/jpeg", data: "QUJD" }], json: true }), env, { fetch: fakeFetch(ok(reply(["{}"]))) });
+// 2. assistant -> model role, same-side turns merged, image on the last user turn, JSON mode
+fake(ok([chunk("{}", "STOP")]));
+res = await handleCoach(req({
+  messages: [{ role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "assistant", content: "c" }, { role: "user", content: "Check my form" }],
+  images: [{ media_type: "image/jpeg", data: "QUJD" }], json: true,
+}), env);
 await res.text();
-assert.equal(lastBody.messages[0].content[0].type, "image");
-assert.equal(lastBody.messages[0].content[1].text, "Check my form");
-assert.match(lastBody.system, /only the JSON value/);
+assert.deepEqual(lastBody.contents.map((c) => c.role), ["user", "model", "user"]);
+assert.equal(lastBody.contents[1].parts[0].text, "b\n\nc");
+assert.deepEqual(lastBody.contents[2].parts[0], { inlineData: { mimeType: "image/jpeg", data: "QUJD" } });
+assert.equal(lastBody.contents[2].parts[1].text, "Check my form");
+assert.equal(lastBody.generationConfig.responseMimeType, "application/json");
 
-// 3. refusal reported
-res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env, { fetch: fakeFetch(ok(reply([], "refusal"))) });
+// 3. blocked answers are reported as a refusal
+fake(ok([chunk(null, "SAFETY")]));
+res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
+assert.deepEqual(await lines(res), [{ done: true, stop: "refusal" }]);
+fake(ok([{ promptFeedback: { blockReason: "PROHIBITED_CONTENT" } }]));
+res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
 assert.deepEqual(await lines(res), [{ done: true, stop: "refusal" }]);
 
 // 4. API errors become HTTP errors
-const apiErr = (status, type) => () => new Response(JSON.stringify({ type: "error", error: { type, message: "nope" } }), { status, headers: { "content-type": "application/json" } });
-res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env, { fetch: fakeFetch(apiErr(401, "authentication_error")) });
+fake(apiErr(400, "INVALID_ARGUMENT", "API key not valid. Please pass a valid API key."));
+res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
 assert.equal(res.status, 500); assert.deepEqual(await res.json(), { error: "not_configured" });
-res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env }, { fetch: fakeFetch(apiErr(429, "rate_limit_error")) });
+fake(apiErr(429, "RESOURCE_EXHAUSTED", "Quota exceeded"));
+res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
 assert.equal(res.status, 429); assert.deepEqual(await res.json(), { error: "rate_limited" });
 
 // 5. input checks, missing key, access code
@@ -59,12 +70,14 @@ assert.equal((await handleCoach(req({ messages: [{ role: "user", content: "x" }]
 assert.equal((await handleCoach(new Request("http://x/api/coach"), env)).status, 405);
 assert.equal((await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), {})).status, 500);
 assert.equal((await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, ACCESS_CODE: "abc" })).status, 401);
-res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }, { "x-access-code": "abc" }), { ...env, ACCESS_CODE: "abc" }, { fetch: fakeFetch(ok(reply(["ok"]))) });
+fake(ok([chunk("ok", "STOP")]));
+res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }, { "x-access-code": "abc" }), { ...env, ACCESS_CODE: "abc" });
 assert.equal(res.status, 200); await res.text();
 
-// 6. other model: no fallbacks
-res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, COACH_MODEL: "claude-haiku-5-5" }, { fetch: fakeFetch(ok(reply(["ok"]))) });
+// 6. model override
+fake(ok([chunk("ok", "STOP")]));
+res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-other" });
 await res.text();
-assert.equal(lastBody.model, "claude-haiku-5-5"); assert.equal(lastBody.fallbacks, undefined);
+assert.match(lastUrl, /models\/gemini-other:streamGenerateContent/);
 
 console.log("all coach tests passed");

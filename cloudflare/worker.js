@@ -1,6 +1,6 @@
 // Cloudflare Worker: serves the page from ./public and handles POST /api/coach.
 // Deploy with `npx wrangler deploy` (see wrangler.toml), after setting the key:
-//   npx wrangler secret put ANTHROPIC_API_KEY
+//   npx wrangler secret put GEMINI_API_KEY
 import { handleCoach } from "../lib/coach.js";
 
 export default {
