@@ -29,7 +29,7 @@ fake(ok([chunk("Morning: "), chunk("walk.", "STOP")]));
 let res = await handleCoach(req({ messages: [{ role: "assistant", content: "Hi!" }, { role: "user", content: "Plan my day" }] }), env);
 assert.equal(res.status, 200);
 assert.deepEqual(await lines(res), [{ t: "Morning: " }, { t: "walk." }, { done: true, stop: "stop" }]);
-assert.match(lastUrl, /models\/gemini-3\.8-flash:streamGenerateContent/);
+assert.match(lastUrl, /\/v1beta\/models\/gemini-3\.8-flash:streamGenerateContent/);
 assert.deepEqual(lastBody.contents, [{ role: "user", parts: [{ text: "Plan my day" }] }], "leading assistant turn dropped");
 assert.match(JSON.stringify(lastBody.systemInstruction), /You are Pulse/);
 
