@@ -381,7 +381,7 @@ function vCoach(){
   <div class="row wrap" style="margin-top:12px">${['Plan my day','Why am I sore?','Quick desk stretch','Make today easier'].map(t=>`<button class="chip" data-q="${t}">${t}</button>`).join('')}</div>
   <div class="log" id="log">${st.chat.map(m=>`<div class="b ${m.r}">${esc(m.c)}</div>`).join('')}</div>
   ${st.offer&&st.chat.length&&st.chat[st.chat.length-1].r==='assistant'?`<div class="row wrap" style="margin-top:8px"><button class="chip" data-q="Yes, make a plan for my day">Yes, make a plan</button><button class="chip" data-q="Not now, thanks">Not now</button></div>`:''}
-  ${st.planChip&&st.chat.length&&st.chat[st.chat.length-1].r==='assistant'?'<div class="row wrap" style="margin-top:8px"><button class="chip" data-tab="habits">Open my plan</button></div>':''}
+  ${st.planChip&&st.chat.length&&st.chat[st.chat.length-1].r==='assistant'?'<div class="row wrap" style="margin-top:8px"><button class="chip" data-tab="habits">Open my plan</button>'+(st.workout&&st.workout.fromPlan===today()?'<button class="chip" data-tab="train">Open my workout</button>':'')+'</div>':''}
   <div class="composer"><button class="btn ghost" data-act="formcheck" aria-label="Check my form with camera" style="padding:0 16px">Form check</button><input type="text" id="cin" placeholder="Message your coach" aria-label="Message"><button class="btn" data-act="send">Send</button></div>
   <div class="row wrap">${st.chat.length?'<button class="chip sm" data-act="clear">Clear chat</button>':''}<button class="chip sm" data-act="resurvey">Retake survey</button></div>`;
 }
@@ -419,11 +419,16 @@ async function send(text,img,label){
 async function buildPlan(txt){
   const last=st.chat[st.chat.length-1];
   try{
-    const r=await ask(`${ctx()}\n\nHere is the day plan you just gave the user:\n"""${txt}"""\nTurn it into an ordered timeline for today, from waking up to bedtime. Keep every activity from the plan, in the same order, and keep its times. Return JSON only: {"items":[{"time":string like "7:00 AM","title":string under 6 words,"detail":string under 18 words}]} with 4-12 items in time order.${st.sleep?` The last item must be going to bed at ${st.sleep}, with a wind-down step just before it.`:''}`,{json:true});
+    const r=await ask(`${ctx()}\n\nHere is the day plan you just gave the user:\n"""${txt}"""\nTurn it into an ordered timeline for today, from waking up to bedtime. Keep every activity from the plan, in the same order, and keep its times. Return JSON only: {"items":[{"time":string like "7:00 AM","title":string under 6 words,"detail":string under 18 words}]} with 4-12 items in time order.${st.sleep?` The last item must be going to bed at ${st.sleep}, with a wind-down step just before it.`:''} Also include "workout": every exercise from the plan, for the user's Train tab, as {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]}. List each exercise or workout activity in the plan (for example a walk, push-ups or stretching) as its own exercise, in the order they come up; if the plan names a workout without saying which exercises, fill in 4-7 that fit this user's goal (${st.goal}), level (${st.level}) and equipment (${st.equip}). Each cue is one short form tip. Use "workout":null only if the plan has no exercise at all.`,{json:true});
     const items=(r&&r.items||[]).filter(x=>x&&x.title).slice(0,14).map(x=>({time:String(x.time||''),title:String(x.title),detail:String(x.detail||''),done:false}));
     if(!items.length)throw 0;
     st.dayPlan={d:today(),items};st.planChip=true;
-    last.c='I’ve added this to your Plan tab, laid out from morning to night.';
+    const w=r.workout,ex=(w&&Array.isArray(w.exercises)?w.exercises:[]).filter(e=>e&&e.name).slice(0,10);
+    if(ex.length){
+      st.workout={title:String(w.title||'Today’s workout'),minutes:Number(w.minutes)||st.min,warmup:(Array.isArray(w.warmup)?w.warmup:[]).map(String).slice(0,4),
+        exercises:ex.map(e=>({name:String(e.name),sets:Number(e.sets)||1,reps:String(e.reps||''),rest:String(e.rest||''),cue:String(e.cue||''),done:false})),fromPlan:today()};
+      last.c='I’ve added this to your Plan tab, laid out from morning to night, and put the exercises in your Train tab.';
+    }else last.c='I’ve added this to your Plan tab, laid out from morning to night.';
   }catch(e){last.c='I couldn’t add this to your Plan tab. Ask me to plan your day again to retry.'}
 }
 function formCheck(extra,done){
@@ -442,7 +447,7 @@ function vTrain(){
   <h3>Equipment</h3>${opt('equip',['Bodyweight','Dumbbells','Full gym','Bands'])}
   <h3>Time</h3>${opt('min',[15,30,45,60])}
   <button class="btn" data-act="gen" style="width:100%" ${busy?'disabled':''}>Generate workout</button><p id="gerr" class="err"></p></div>
-  ${w?`<div class="card"><h2>${esc(w.title)}</h2><p class="dim sm">${esc(w.minutes)} min · warm-up: ${esc((w.warmup||[]).join(', '))}</p>
+  ${w?`<div class="card">${w.fromPlan===today()?'<p class="dim sm" style="margin:0 0 4px">From today’s plan</p>':''}<h2>${esc(w.title)}</h2><p class="dim sm">${esc(w.minutes)} min · warm-up: ${esc((w.warmup||[]).join(', '))}</p>
   ${w.exercises.map((e,i)=>`<div class="ex"><div class="row"><button class="chk ${e.done?'on':''}" data-act="exdone" data-i="${i}" aria-label="Mark done">${e.done?'✓':''}</button><div class="grow"><b>${esc(e.name)}</b><div class="dim sm">${esc(e.sets)} × ${esc(e.reps)} · rest ${esc(e.rest)}</div></div><button class="btn sm ghost" data-act="exform" data-i="${i}">Check form</button></div>
   <p class="sm dim" style="margin-left:40px">${esc(e.cue)}</p>${e.fb?`<p class="sm" style="margin-left:40px;color:var(--ice)">${esc(e.fb)}</p>`:''}</div>`).join('')}
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="rest">Rest timer 60s</button><span id="rt" class="big" style="font-size:1.4rem"></span></div></div>`:''}`;
