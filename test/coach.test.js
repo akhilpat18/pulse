@@ -8,8 +8,11 @@ const chunk = (text, finishReason) => ({
 const sse = (chunks) => chunks.map((c) => `data: ${JSON.stringify(c)}\r\n\r\n`).join("");
 
 let lastUrl, lastBody;
+let modelList = { models: [] };
+const listResponse = () => new Response(JSON.stringify(modelList), { headers: { "content-type": "application/json" } });
 const fake = (respond) => {
   globalThis.fetch = async (url, init) => {
+    if (String(url).includes("/models?")) return listResponse();
     lastUrl = String(url);
     lastBody = JSON.parse(init.body);
     return respond();
@@ -86,10 +89,37 @@ assert.equal(res.status, 200); await res.text();
   assert.deepEqual(seen, ["gemini-3.8-flash", "gemini-flash-latest"]);
   fake(apiErr(404, "NOT_FOUND", "model not found"));
   res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
-  assert.equal(res.status, 502); assert.deepEqual(await res.json(), { error: "upstream_error", gemini_status: 404 });
+  assert.equal(res.status, 502);
+  const e = await res.json();
+  assert.equal(e.error, "upstream_error"); assert.equal(e.gemini_status, 404); assert.match(e.gemini_message, /model not found/);
 }
 
-// 7. model override
+// 7. when every guessed model is missing, asks Google which models exist and uses one
+{
+  modelList = { models: [
+    { name: "models/gemini-9-flash-lite", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-9-flash", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/gemini-9-flash-image", supportedGenerationMethods: ["generateContent"] },
+    { name: "models/text-embedding-9", supportedGenerationMethods: ["embedContent"] },
+  ] };
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/models?")) return listResponse();
+    const m = String(url).match(/models\/([^:]+):/)[1];
+    seen.push(m);
+    return m === "gemini-9-flash" ? ok([chunk("found", "STOP")])() : apiErr(404, "NOT_FOUND", "model not found")();
+  };
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
+  assert.deepEqual(await lines(res), [{ t: "found" }, { done: true, stop: "stop" }]);
+  assert.equal(seen.at(-1), "gemini-9-flash");
+  // next request goes straight to the discovered model
+  seen.length = 0;
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
+  await res.text();
+  assert.deepEqual(seen, ["gemini-9-flash"]);
+}
+
+// 8. model override
 fake(ok([chunk("ok", "STOP")]));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-other" });
 await res.text();
