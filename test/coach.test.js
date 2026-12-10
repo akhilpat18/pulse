@@ -57,10 +57,10 @@ assert.deepEqual(await lines(res), [{ done: true, stop: "refusal" }]);
 // 4. API errors become HTTP errors
 fake(apiErr(400, "INVALID_ARGUMENT", "API key not valid. Please pass a valid API key."));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
-assert.equal(res.status, 500); assert.deepEqual(await res.json(), { error: "not_configured" });
+assert.equal(res.status, 500); assert.equal((await res.json()).error, "not_configured");
 fake(apiErr(429, "RESOURCE_EXHAUSTED", "Quota exceeded"));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
-assert.equal(res.status, 429); assert.deepEqual(await res.json(), { error: "rate_limited" });
+assert.equal(res.status, 429); assert.equal((await res.json()).error, "rate_limited");
 
 // 5. input checks, missing key, access code
 assert.equal((await handleCoach(req({ messages: [] }), env)).status, 400);
@@ -74,7 +74,22 @@ fake(ok([chunk("ok", "STOP")]));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }, { "x-access-code": "abc" }), { ...env, ACCESS_CODE: "abc" });
 assert.equal(res.status, 200); await res.text();
 
-// 6. model override
+// 6. falls back to another model when the first one isn't found
+{
+  const seen = [];
+  globalThis.fetch = async (url, init) => {
+    seen.push(String(url).match(/models\/([^:]+):/)[1]);
+    return seen.length === 1 ? apiErr(404, "NOT_FOUND", "model not found")() : ok([chunk("hi", "STOP")])();
+  };
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
+  assert.deepEqual(await lines(res), [{ t: "hi" }, { done: true, stop: "stop" }]);
+  assert.deepEqual(seen, ["gemini-3.8-flash", "gemini-flash-latest"]);
+  fake(apiErr(404, "NOT_FOUND", "model not found"));
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
+  assert.equal(res.status, 502); assert.deepEqual(await res.json(), { error: "upstream_error", gemini_status: 404 });
+}
+
+// 7. model override
 fake(ok([chunk("ok", "STOP")]));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-other" });
 await res.text();
