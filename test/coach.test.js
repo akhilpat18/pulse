@@ -119,7 +119,33 @@ assert.equal(res.status, 200); await res.text();
   assert.deepEqual(seen, ["gemini-9-flash"]);
 }
 
-// 8. model override
+// 8. when a model's free limit runs out, switches to the next and rests that one
+{
+  const env2 = { ...env, GEMINI_MODEL: "gemini-quota-a" };
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/models?")) return listResponse();
+    const m = String(url).match(/models\/([^:]+):/)[1];
+    seen.push(m);
+    return m === "gemini-quota-a" ? apiErr(429, "RESOURCE_EXHAUSTED", "quota")() : ok([chunk("switched", "STOP")])();
+  };
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env2);
+  assert.deepEqual(await lines(res), [{ t: "switched" }, { done: true, stop: "stop" }]);
+  assert.equal(seen[0], "gemini-quota-a"); assert.notEqual(seen[1], "gemini-quota-a");
+  seen.length = 0;
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env2);
+  await res.text();
+  assert.equal(seen.length, 1); assert.notEqual(seen[0], "gemini-quota-a", "resting model skipped");
+  // every model out of quota -> rate_limited, even if some were "not found"
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/models?")) return listResponse();
+    return /gemini-2\.0/.test(String(url)) ? apiErr(404, "NOT_FOUND", "nope")() : apiErr(429, "RESOURCE_EXHAUSTED", "quota")();
+  };
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env2);
+  assert.equal(res.status, 429); assert.equal((await res.json()).error, "rate_limited");
+}
+
+// 9. model override
 fake(ok([chunk("ok", "STOP")]));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-other" });
 await res.text();
