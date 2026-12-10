@@ -175,6 +175,26 @@ assert.equal(res.status, 200); await res.text();
   assert.equal(calls, 2);
 }
 
+// 10b. a busy model that drops a reply is rested: the retry goes to another model,
+//      for JSON replies and for chat replies that haven't shown anything yet
+{
+  const busy = `data: ${JSON.stringify(chunk(""))}\r\n\r\ndata: {"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}\r\n\r\n`;
+  for (const json of [true, false]) {
+    const seen = [];
+    globalThis.fetch = async (url) => {
+      if (String(url).includes("/models?")) return listResponse();
+      const m = String(url).match(/models\/([^:]+):/)[1]; seen.push(m);
+      return m === "gemini-busy-" + json
+        ? new Response(busy, { headers: { "content-type": "text/event-stream" } })
+        : ok([chunk("{}", "STOP")])();
+    };
+    res = await handleCoach(req({ messages: [{ role: "user", content: "x" }], json }), { ...env, GEMINI_MODEL: "gemini-busy-" + json });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await lines(res), [{ t: "{}" }, { done: true, stop: "stop" }], "json=" + json);
+    assert.equal(seen[0], "gemini-busy-" + json); assert.notEqual(seen[1], "gemini-busy-" + json);
+  }
+}
+
 // 11. model override
 fake(ok([chunk("ok", "STOP")]));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-other" });
