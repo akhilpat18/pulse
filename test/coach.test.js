@@ -145,7 +145,20 @@ assert.equal(res.status, 200); await res.text();
   assert.equal(res.status, 429); assert.equal((await res.json()).error, "rate_limited");
 }
 
-// 9. model override
+// 9. asks Gemini 3 models for less thinking; retries without it if a model rejects that
+{
+  const bodies = [];
+  globalThis.fetch = async (url, init) => {
+    const b = JSON.parse(init.body); bodies.push(b);
+    return b.generationConfig?.thinkingConfig ? apiErr(400, "INVALID_ARGUMENT", "thinking not supported")() : ok([chunk("ok", "STOP")])();
+  };
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-3.8-flash" });
+  assert.deepEqual(await lines(res), [{ t: "ok" }, { done: true, stop: "stop" }]);
+  assert.equal(bodies[0].generationConfig.thinkingConfig.thinkingLevel, "LOW");
+  assert.equal(bodies[1].generationConfig.thinkingConfig, undefined);
+}
+
+// 10. model override
 fake(ok([chunk("ok", "STOP")]));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-other" });
 await res.text();
