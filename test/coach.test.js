@@ -158,7 +158,24 @@ assert.equal(res.status, 200); await res.text();
   assert.equal(bodies[1].generationConfig.thinkingConfig, undefined);
 }
 
-// 10. model override
+// 10. a JSON reply cut off part-way is asked for again, and sent whole
+{
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    if (calls === 1) {
+      // first answer breaks off with a garbled chunk
+      return new Response(`data: ${JSON.stringify(chunk('{"items":['))}\r\n\r\ndata: {not json\r\n\r\n`, { headers: { "content-type": "text/event-stream" } });
+    }
+    return ok([chunk('{"items":'), chunk('[1,2]}', "STOP")])();
+  };
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }], json: true }), { ...env, GEMINI_MODEL: "gemini-json" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await lines(res), [{ t: '{"items":[1,2]}' }, { done: true, stop: "stop" }]);
+  assert.equal(calls, 2);
+}
+
+// 11. model override
 fake(ok([chunk("ok", "STOP")]));
 res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), { ...env, GEMINI_MODEL: "gemini-other" });
 await res.text();
