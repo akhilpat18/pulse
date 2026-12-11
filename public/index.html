@@ -157,7 +157,6 @@ body.in .bpm.on{display:flex}
 .bpm .zb i.on{background:var(--zc)}
 /* speed glitch: headings split into red and ice-blue as you scroll fast */
 #introc h1,#introc h2,#introc .manifesto,#introc .bt{text-shadow:calc(var(--rgb,0) * 1px) 0 rgba(255,79,106,.75),calc(var(--rgb,0) * -1px) 0 rgba(154,215,255,.75)}
-.pring{position:fixed;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid var(--zc,#ff4f6a);z-index:16;pointer-events:none}
 .peak{position:fixed;inset:0;z-index:17;display:grid;place-items:center;pointer-events:none;font:800 clamp(3rem,14vw,10rem)/1 Unbounded,sans-serif;color:#ff4f6a;letter-spacing:-.04em;text-shadow:0 0 40px rgba(255,79,106,.6);opacity:0}
 .iskip{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:17;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:10px 16px;backdrop-filter:blur(8px);min-height:44px}
 .rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.rv.on{opacity:1;transform:none}
@@ -1062,15 +1061,7 @@ const ZONES=[[0,'Resting','#9ad7ff'],[90,'Warm-up','#5be3a0'],[120,'Fat burn','#
 function startPulseFx(){
   fxOn=true;const w=$('#intro'),c=$('#introc'),box=$('#bpm'),num=$('#bpmn'),zn=$('#bpmz'),bars=[...document.querySelectorAll('#bpmb i')],heart=$('#bpmh'),bar=$('#ipbar'),peak=$('#peak');
   box.classList.add('on');
-  let sk=0,skv=0,bpm=62,phase=0,last=0,shown=-1,gfT=0,zone=-1,peaked=false,px=innerWidth/2,py=innerHeight/2,rings=0;
-  const mv=e=>{px=e.clientX;py=e.clientY};w.addEventListener('pointermove',mv,{passive:true});
-  box._off=()=>w.removeEventListener('pointermove',mv);
-  const ring=(col,heat)=>{
-    if(rings>6)return;rings++;const r=document.createElement('i');r.className='pring';r.style.setProperty('--zc',col);
-    r.style.transform=`translate(${px}px,${py}px)`;document.body.appendChild(r);
-    const a=r.animate([{transform:`translate(${px}px,${py}px) scale(.2)`,opacity:.7},{transform:`translate(${px}px,${py}px) scale(${4+heat*6})`,opacity:0}],{duration:900,easing:'cubic-bezier(.2,.7,.3,1)'});
-    a.onfinish=()=>{r.remove();rings--};
-  };
+  let sk=0,skv=0,bpm=62,phase=0,last=0,shown=-1,gfT=0,zone=-1,peaked=false;
   const loop=now=>{
     if(!fxOn||!introOn)return;requestAnimationFrame(loop);
     const dt=Math.min(.05,last?(now-last)/1000:1/60);last=now;
@@ -1091,11 +1082,10 @@ function startPulseFx(){
     // zone label, colour and bars
     let z=0;for(let i=0;i<ZONES.length;i++)if(bpm>=ZONES[i][0])z=i;
     if(z!==zone){zone=z;zn.textContent=ZONES[z][1];box.style.setProperty('--zc',ZONES[z][2]);bars.forEach((b,i)=>b.classList.toggle('on',i<=z))}
-    // on each heartbeat once you're warmed up: the page thumps and a pulse ring spreads from the pointer
+    // on each heartbeat once you're warmed up, the page thumps
     if(Math.floor(phase)!==Math.floor(prev)&&bpm>95){
       c.style.transformOrigin=`50% ${w.scrollTop+w.clientHeight/2}px`;
       c.animate([{transform:'scale(1)'},{transform:`scale(${1+.004+heat*.012})`},{transform:'scale(1)'}],{duration:220,easing:'ease-out'});
-      ring(ZONES[zone][2],heat);
     }
     // hitting the peak zone flashes "PEAK ZONE" (and buzzes phones)
     if(z===4&&!peaked){peaked=true;
@@ -1109,8 +1099,7 @@ function startPulseFx(){
   requestAnimationFrame(loop);
 }
 function stopPulseFx(){
-  fxOn=false;scrollBoost=0;const box=$('#bpm');box.classList.remove('on');box._off&&box._off();$('#ipbar').style.height='';$('#ipbar').style.background='';
-  document.querySelectorAll('.pring').forEach(r=>r.remove());
+  fxOn=false;scrollBoost=0;const box=$('#bpm');box.classList.remove('on');$('#ipbar').style.height='';$('#ipbar').style.background='';
   const c=$('#introc');['--sk','--st','--rgb'].forEach(k=>c.style.removeProperty(k));gf&&gf.set('speed',.5);
 }
 function startIntro(){
