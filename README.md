@@ -37,7 +37,10 @@ Local development: put `GEMINI_API_KEY=...` in `.dev.vars`, then `npx wrangler d
 
 ### Rate limits
 
-`wrangler.toml` sets two Cloudflare rate limits on `/api/coach`: each visitor (by IP address) gets at most 8 coach requests a minute, and the whole site at most 30. Over the limit, the coach says "You're sending messages too quickly". Change `limit` in `wrangler.toml` to adjust them (`period` can be 10 or 60 seconds). Cloudflare counts these per location, so they're approximate.
+Two limits protect the Gemini key on Cloudflare (`cloudflare/worker.js`, `wrangler.toml`):
+
+- **The API key (strict):** at most 15 coach requests a minute and 1000 a day for the whole site, counted exactly by a Durable Object. Over the limit, the coach says it has reached its limit for the minute, or for today. Change the numbers with the `KEY_PER_MINUTE` and `KEY_PER_DAY` variables (Worker → Settings → Variables and Secrets). The day resets at midnight UTC.
+- **Each visitor (approximate):** about 8 coach requests a minute per IP address, using Cloudflare's rate limiting binding, which counts per location and can let short bursts through.
 
 ## Vercel (previous host)
 

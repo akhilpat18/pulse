@@ -317,7 +317,7 @@ async function ask(p,o={}){
   if(!text.trim())throw{code:'empty'};
   return o.json?parseJSON(text):{text};
 }
-const ERR={too_many_requests:'You’re sending messages too quickly. Wait a minute and try again.',rate_limited:'The coach is busy or has hit its free usage limit. Wait a minute and try again.',not_configured:'The coach isn’t set up yet: the server has no working Gemini API key.',bad_access_code:'That access code didn’t work. Send your message again to re-enter it.',refused:'The coach can’t help with that one. Try asking another way.',invalid_json:'The coach’s answer came back in the wrong shape. Try again.',offline:'Couldn’t reach the coach. Check your connection and try again.',bad_request:'That request was too large or malformed. Try a shorter message or clear the chat.',bad_image:'Couldn’t read that photo. Try again.'};
+const ERR={key_limit:'The coach has reached its limit for this minute. Wait a minute and try again.',daily_limit:'The coach has reached today’s limit. Try again tomorrow.',too_many_requests:'You’re sending messages too quickly. Wait a minute and try again.',rate_limited:'The coach is busy or has hit its free usage limit. Wait a minute and try again.',not_configured:'The coach isn’t set up yet: the server has no working Gemini API key.',bad_access_code:'That access code didn’t work. Send your message again to re-enter it.',refused:'The coach can’t help with that one. Try asking another way.',invalid_json:'The coach’s answer came back in the wrong shape. Try again.',offline:'Couldn’t reach the coach. Check your connection and try again.',bad_request:'That request was too large or malformed. Try a shorter message or clear the chat.',bad_image:'Couldn’t read that photo. Try again.'};
 const errMsg=e=>(e&&ERR[e.code])||'Something went wrong. Try again.';
 
 /* ---------- Camera ---------- */
@@ -416,7 +416,7 @@ async function send(text,img,label){
   busy=false;save();if(isPlan)render();scrollLog();
 }
 /* JSON replies sometimes come back broken: ask once more before giving up */
-async function askTwice(p,o){try{return await ask(p,o)}catch(e){if(e&&(e.code==='bad_access_code'||e.code==='refused'||e.code==='too_many_requests'))throw e;return await ask(p,o)}}
+async function askTwice(p,o){try{return await ask(p,o)}catch(e){if(e&&(e.code==='bad_access_code'||e.code==='refused'||e.code==='too_many_requests'||e.code==='key_limit'||e.code==='daily_limit'))throw e;return await ask(p,o)}}
 /* turn the coach's day plan into a timeline for the Plan tab */
 async function buildPlan(txt){
   const last=st.chat[st.chat.length-1];

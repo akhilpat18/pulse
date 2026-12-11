@@ -10,20 +10,27 @@ directory = "./public"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Rate limits on the coach, so nobody can use up the Gemini key's quota.
-# Counted per Cloudflare location; period can be 10 or 60 seconds.
-# Each visitor (by IP address): at most 8 coach requests a minute.
+# Limits on the coach, so nobody can use up the Gemini key's quota.
+# 1. Each visitor (by IP address): about 8 coach requests a minute.
+#    Cloudflare's rate limiter is approximate and counted per location.
 [[ratelimits]]
 name = "VISITOR_LIMIT"
 namespace_id = "1001"
 simple = { limit = 8, period = 60 }
 
-# The whole site: at most 30 coach requests a minute.
-[[ratelimits]]
-name = "SITE_LIMIT"
-namespace_id = "1002"
-simple = { limit = 30, period = 60 }
+# 2. The API key itself: a strict count for the whole site, kept by a
+#    Durable Object (see cloudflare/worker.js). Defaults: 15 a minute,
+#    1000 a day; change them with KEY_PER_MINUTE / KEY_PER_DAY below.
+[[durable_objects.bindings]]
+name = "KEY_LIMITER"
+class_name = "KeyLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KeyLimiter"]
 
 # Optional settings:
 # [vars]
 # GEMINI_MODEL = "gemini-3.8-flash"
+# KEY_PER_MINUTE = "15"
+# KEY_PER_DAY = "1000"
