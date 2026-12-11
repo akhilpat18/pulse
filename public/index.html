@@ -141,6 +141,14 @@ body.in #intro{display:block}
 .hero h1{font-size:clamp(4.5rem,26vw,12rem);line-height:.9;letter-spacing:-.05em}
 .cue{font-size:.9rem!important;opacity:.7!important}
 .ipbar{position:fixed;top:0;left:0;height:3px;background:#fff;z-index:17;width:0}
+/* scroll feel: sections lean with scroll speed, bands stretch, heart rate follows */
+#introc .sec{transform:skewY(calc(var(--sk,0) * 1deg))}
+#introc .band{transform:skewX(calc(var(--sk,0) * -2.5deg)) scaleY(calc(1 + var(--st,0)))}
+.bpm{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:17;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);color:#fff;font:700 1rem/1 Unbounded,sans-serif;--heat:0;pointer-events:none}
+body.in .bpm.on{display:flex}
+.bpm svg{width:20px;height:20px;fill:color-mix(in srgb,#ff4f6a calc(45% + var(--heat) * 55%),#fff);filter:drop-shadow(0 0 calc(var(--heat) * 10px) #ff4f6a)}
+.bpm b{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.bpm small{font:500 .7rem Figtree,sans-serif;opacity:.7}
 .iskip{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:17;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:10px 16px;backdrop-filter:blur(8px);min-height:44px}
 .rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.rv.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}#intro{scroll-behavior:auto}}
@@ -218,6 +226,7 @@ html[data-theme="light"] body:not(.in):not(.sv) #cur,html[data-theme="light"] bo
 <div id="bg" aria-hidden="true"></div>
 <div id="cur" aria-hidden="true"></div><div id="cdot" aria-hidden="true"></div>
 <div class="ipbar" id="ipbar"></div>
+<div class="bpm" id="bpm" aria-hidden="true"><svg id="bpmh" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1 8.4 3.2 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.8 0 6 3.9 4.3 7.5C19 16.6 12 21 12 21z"/></svg><b id="bpmn">62</b><small>BPM</small></div>
 <button class="iskip" id="iskip" data-in="skip" style="display:none">Skip intro</button>
 <div id="intro" aria-label="About Pulse"><div id="introc">
  <section class="sec hero"><canvas class="ecg" aria-hidden="true"></canvas><h1>Pulse</h1><p class="rv rot">Your coach for <span class="rw"><span class="ri"><span>training</span><span>eating</span><span>posture</span><span>habits</span><span>training</span></span></span></p><p class="rv" style="font-size:clamp(1.15rem,4.4vw,1.9rem);opacity:1">An AI fitness coach that lives in your browser. It builds your workouts, watches your form through your camera, scores your posture, logs your meals and keeps your habits on track.</p><p class="rv cue">Scroll to see how it works</p></section>
@@ -972,7 +981,7 @@ function svDone(){
     requestAnimationFrame(loop)})();
 })();
 /* ---------- ECG monitor: a sweeping trace that draws real heartbeat waves ---------- */
-let ecgOn=false;
+let ecgOn=false,scrollBoost=0;
 function startEcg(){
   const cv=document.querySelector('canvas.ecg');if(!cv)return;
   const ctx=cv.getContext('2d');let hc=null,hx=null;let W=0,H=0,dpr=1,x=0,lastY=null,beatW=300,t0=0;
@@ -1016,7 +1025,7 @@ function startEcg(){
     if(!ecgOn)return;requestAnimationFrame(frame);
     if(document.hidden){t0=0;return}
     const dt=Math.min(.05,t0?(now-t0)/1000:1/60);t0=now;
-    const nx=x+dt*150;
+    const nx=x+dt*150*(1+scrollBoost);
     // fade older trace, erase a gap ahead of the head, like a monitor sweep
     ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.035)';ctx.fillRect(0,0,W,H);
     ctx.clearRect(nx,0,36,H);
@@ -1034,13 +1043,46 @@ function introScroll(){
   $('#ipbar').style.width=p*100+'%';
   if(gf){gf.set('twist',1.2+p*2.4);gf.set('persp',.65-p*.45);gf.set('rot',(18+p*50)*Math.PI/180)}
 }
+/* Scroll as a heartbeat: speed makes sections lean (and wobble back when you stop),
+   stretches the word bands, speeds up the ECG and the background, and raises a BPM readout. */
+let fxOn=false;
+function startPulseFx(){
+  fxOn=true;const c=$('#introc'),box=$('#bpm'),num=$('#bpmn'),heart=$('#bpmh'),bar=$('#ipbar');
+  box.classList.add('on');
+  let sk=0,skv=0,bpm=62,phase=0,last=0,shown=-1,gfT=0;
+  const loop=now=>{
+    if(!fxOn||!introOn)return;requestAnimationFrame(loop);
+    const dt=Math.min(.05,last?(now-last)/1000:1/60);last=now;
+    const v=lenis?lenis.velocity||0:0,av=Math.min(60,Math.abs(v));
+    // a spring, so the lean overshoots a little and settles when scrolling stops
+    const target=Math.max(-5,Math.min(5,v*.18));
+    skv+=((target-sk)*140-skv*13)*dt;sk+=skv*dt;
+    c.style.setProperty('--sk',sk.toFixed(3));
+    c.style.setProperty('--st',(Math.min(1,av/40)*.14).toFixed(3));
+    // heart rate rises quickly with scroll speed and cools down slowly
+    const tb=62+av*2.6;bpm+=(tb-bpm)*(tb>bpm?.12:.02);
+    phase+=dt*bpm/60;const f=phase%1,beat=Math.exp(-(((f-.08)/.05)**2))+.5*Math.exp(-(((f-.26)/.06)**2));
+    heart.style.transform=`scale(${(1+beat*.28).toFixed(3)})`;
+    const r=Math.round(bpm);if(r!==shown){num.textContent=r;shown=r}
+    box.style.setProperty('--heat',Math.min(1,(bpm-62)/90).toFixed(3));
+    bar.style.height=(3+Math.min(5,av/8)).toFixed(1)+'px';
+    scrollBoost=Math.min(3,av/18);
+    if(gf&&now-gfT>100){gfT=now;gf.set('speed',.5+Math.min(1.5,av*.04))}
+  };
+  requestAnimationFrame(loop);
+}
+function stopPulseFx(){
+  fxOn=false;scrollBoost=0;$('#bpm').classList.remove('on');$('#ipbar').style.height='';
+  const c=$('#introc');c.style.removeProperty('--sk');c.style.removeProperty('--st');gf&&gf.set('speed',.5);
+}
 function startIntro(){
   document.body.classList.add('in');introOn=true;gf&&gf.set('brightness',1);
   const w=$('#intro');w.scrollTop=0;$('#iskip').style.display='block';startEcg();
   try{if(window.Lenis){
-    lenis=new Lenis({wrapper:w,content:$('#introc'),duration:1.15,smoothWheel:true});w.classList.add('lenis-on');
+    lenis=new Lenis({wrapper:w,content:$('#introc'),duration:1.35,easing:t=>t===1?1:1-Math.pow(2,-10*t),smoothWheel:true,wheelMultiplier:.9,touchMultiplier:1.6});w.classList.add('lenis-on');
     const raf=t=>{if(!introOn)return;lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
     lenis.on('scroll',introScroll);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)startPulseFx();
   }}catch(e){lenis=null;w.classList.remove('lenis-on')}
   if(!lenis)w.addEventListener('scroll',introScroll,{passive:true});
   const rv=[...w.querySelectorAll('.rv')],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1110,7 +1152,7 @@ function startIntro(){
   introScroll();
 }
 function endIntro(){
-  introOn=false;ecgOn=false;document.querySelectorAll('canvas.ecg').forEach((c,i)=>{if(i)c.remove()});try{lenis&&lenis.destroy()}catch(e){}lenis=null;try{window.ScrollTrigger&&ScrollTrigger.getAll().forEach(t=>t.kill())}catch(e){}try{window.gsap&&gsap.killTweensOf('.ri')}catch(e){}
+  stopPulseFx();introOn=false;ecgOn=false;document.querySelectorAll('canvas.ecg').forEach((c,i)=>{if(i)c.remove()});try{lenis&&lenis.destroy()}catch(e){}lenis=null;try{window.ScrollTrigger&&ScrollTrigger.getAll().forEach(t=>t.kill())}catch(e){}try{window.gsap&&gsap.killTweensOf('.ri')}catch(e){}
   $('#intro').removeEventListener('scroll',introScroll);$('#iskip').style.display='none';$('#ipbar').style.width='0';
   document.body.classList.remove('in');
   gf&&(gf.set('twist',1.2),gf.set('persp',.65),gf.set('rot',18*Math.PI/180));gf&&(gf.set('glow','#ff4f6a'),gf.set('second','#9ad7ff'));
