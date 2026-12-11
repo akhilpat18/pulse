@@ -4,11 +4,9 @@ A single-page fitness coach (`public/index.html`) with one small server endpoint
 
 ```
 public/index.html     the app (all UI, stored in each visitor's browser)
-lib/coach.js          the endpoint logic, shared by both hosts
-api/coach.js          Vercel Function wrapper
-cloudflare/worker.js  Cloudflare Worker wrapper (serves public/ too)
-wrangler.toml         Cloudflare config (Vercel ignores it)
-vercel.json           Vercel config (60 s limit for the coach function)
+lib/coach.js          the endpoint logic (Gemini calls, model fallback)
+cloudflare/worker.js  Cloudflare Worker: serves public/, rate limits, /api/coach
+wrangler.toml         Cloudflare config (rate limits, key counter)
 test/coach.test.js    endpoint tests against a fake Gemini API: npm test
 ```
 
@@ -41,10 +39,6 @@ Two limits protect the Gemini key on Cloudflare (`cloudflare/worker.js`, `wrangl
 
 - **The API key (strict):** at most 15 coach requests a minute and 1000 a day for the whole site, counted exactly by a Durable Object. Over the limit, the coach says it has reached its limit for the minute, or for today. Change the numbers with the `KEY_PER_MINUTE` and `KEY_PER_DAY` variables (Worker → Settings → Variables and Secrets). The day resets at midnight UTC.
 - **Each visitor (approximate):** about 8 coach requests a minute per IP address, using Cloudflare's rate limiting binding, which counts per location and can let short bursts through.
-
-## Vercel (previous host)
-
-`api/coach.js` and `vercel.json` still let the same code run on Vercel with `GEMINI_API_KEY` set there; the rate limits above apply only on Cloudflare.
 
 ## Keeping costs under control
 
