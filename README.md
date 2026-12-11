@@ -16,17 +16,15 @@ test/coach.test.js    endpoint tests against a fake Gemini API: npm test
 
 Create one in Google AI Studio at https://aistudio.google.com/apikey (the "Default Gemini Project" is fine). Without billing turned on, the project stays on Google's free tier, which has usage limits; check Google's current terms for how free-tier data is used. The default model is `gemini-3.8-flash`; set `GEMINI_MODEL` to use another.
 
-## Deploy on Vercel
+## Deploy on Cloudflare
 
-1. Push this folder to a GitHub repository, then in Vercel choose **Add New → Project** and import it. Leave the framework preset as **Other**, with no build command; Vercel serves `public/` and turns `api/coach.js` into a function.
-2. In the project's **Settings → Environment Variables**, add `GEMINI_API_KEY`. Optionally add `ACCESS_CODE` (see below) and `GEMINI_MODEL`.
-3. Deploy. Visit the site and send the coach a message.
+The site runs as a Cloudflare Worker (`wrangler.toml`): it serves `public/` and handles `/api/coach`.
 
-Or from a terminal: `npx vercel` then `npx vercel env add GEMINI_API_KEY` and `npx vercel --prod`.
+1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Import a repository**, pick this GitHub repository and deploy with the defaults (deploy command `npx wrangler deploy`). Every push to `main` then redeploys.
+2. In the Worker's **Settings → Variables and Secrets**, add `GEMINI_API_KEY` as a **Secret**. Optionally add `ACCESS_CODE` (see below) and `GEMINI_MODEL`.
+3. Open the `*.workers.dev` address shown on the Worker's page.
 
-Local development: copy `.env.example` to `.env.local`, fill in the key, then run `npx vercel dev`.
-
-## Deploy on Cloudflare (alternative)
+Or from a terminal:
 
 ```bash
 npm install
@@ -35,7 +33,15 @@ npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
 ```
 
-The Worker serves the page from `public/` and handles `/api/coach`. Local development: put `GEMINI_API_KEY=...` in `.dev.vars`, then `npx wrangler dev`.
+Local development: put `GEMINI_API_KEY=...` in `.dev.vars`, then `npx wrangler dev`.
+
+### Rate limits
+
+`wrangler.toml` sets two Cloudflare rate limits on `/api/coach`: each visitor (by IP address) gets at most 8 coach requests a minute, and the whole site at most 30. Over the limit, the coach says "You're sending messages too quickly". Change `limit` in `wrangler.toml` to adjust them (`period` can be 10 or 60 seconds). Cloudflare counts these per location, so they're approximate.
+
+## Vercel (previous host)
+
+`api/coach.js` and `vercel.json` still let the same code run on Vercel with `GEMINI_API_KEY` set there; the rate limits above apply only on Cloudflare.
 
 ## Keeping costs under control
 
@@ -43,7 +49,7 @@ The endpoint is public: anyone who finds the site can use your key's quota (or c
 
 - **Set `ACCESS_CODE`** if the coach is only for you or a small group. Visitors are asked for the code once, and it's remembered in their browser.
 - **Keep billing off** for the key's Google Cloud project if you want to stay on the free tier, or set a budget alert if you turn it on.
-- **Add rate limiting** with Vercel Firewall rules or Cloudflare WAF rate-limiting rules on `/api/coach`.
+- **Rate limits** are on by default on Cloudflare (see above).
 
 ## Notes
 
