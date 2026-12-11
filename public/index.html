@@ -206,7 +206,7 @@ html[data-theme="light"] body:not(.in):not(.sv) #cur,html[data-theme="light"] bo
 .rw{display:inline-block;height:1.25em;overflow:hidden;vertical-align:bottom;color:#ff4f6a}
 .ri{display:block}.ri>span{display:block;height:1.25em;line-height:1.25}
 .manifesto{font:700 clamp(1.6rem,6.4vw,3.2rem)/1.2 Unbounded,sans-serif!important;max-width:20em!important;opacity:1!important}
-.band.rev{margin-top:clamp(-100px,-8vw,-40px)}
+.band.rev{margin-top:clamp(-190px,-15vw,-80px)}
 .band.rev .bt.fill{color:#fff;-webkit-text-stroke:0;opacity:.9}
 .demos{display:grid;gap:16px;max-width:760px}
 .demo{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:20px;backdrop-filter:blur(10px)}
@@ -672,17 +672,17 @@ outColor=vec4(color*shape*vLight.x,shape*vLight.x);}`;
   const ori=(y,p,r)=>{const cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p),cr=Math.cos(r),sr=Math.sin(r);
     return mul3([cr,sr,0,-sr,cr,0,0,0,1],mul3([1,0,0,0,cp,sp,0,-sp,cp],[cy,0,-sy,0,1,0,sy,0,cy]))};
   const small=innerWidth<600;
-  const P=Object.assign({glow:'#5ea8ff',second:'#7be0c8',line:'#e3f1ff',layers:3,threads:small?48:64,density:small?.55:.8,thick:1,speed:.5,flow:.4,roll:.15,twist:1.2,waves:1,volume:.7,spread:1,scale:1,rot:18*Math.PI/180,persp:.65,dof:.85,sparkle:.5,fold:1,brightness:1,dotLen:0},o);
+  const P=Object.assign({glow:'#5ea8ff',second:'#7be0c8',line:'#e3f1ff',layers:3,threads:small?40:52,density:small?.45:.6,thick:1,speed:.5,flow:.4,roll:.15,twist:1.2,waves:1,volume:.7,spread:1,scale:1,rot:18*Math.PI/180,persp:.65,dof:.85,sparkle:.5,fold:1,brightness:1,dotLen:0},o);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t=0,roll=0,flow=0,intro=reduce?2.6:0,w=1,h=1,last=0;const look={x:0,y:0,vx:0,vy:0},tgt={x:0,y:0};
-  const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=Math.max(1,container.clientWidth);h=Math.max(1,container.clientHeight);cv.width=Math.round(w*d);cv.height=Math.round(h*d);draw()};
+  const resize=()=>{const d=Math.min(devicePixelRatio||1,1)*(innerWidth<600?.75:.6);w=Math.max(1,container.clientWidth);h=Math.max(1,container.clientHeight);cv.width=Math.round(w*d);cv.height=Math.round(h*d);draw()};
   function draw(){
     const asp=w/h,fit=clamp(asp/1.5,.6,1),f=1/Math.tan(FOV/2),n=.1,fa=60;
     const proj=[f/asp,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
     const vp=mul4(proj,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-CAM,1]);
     const orient=ori(P.persp*.85+look.x*.22,.12-look.y*.14,P.rot);
     const dpr=cv.height/h,dpf=Math.round(260*P.density);
-    const cap=22*clamp(Math.sqrt(56000/(P.threads*dpf*P.layers)),.45,1);
+    const cap=14*clamp(Math.sqrt(56000/(P.threads*dpf*P.layers)),.45,1);
     const area=Math.max(.8*P.thick,.45)**2/.64,load=Math.pow(P.threads/72*P.density*area,-.75);
     const k=clamp(intro/2.6,0,1),ease=1-(1-k)**3;
     gl.bindVertexArray(vao);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -699,7 +699,9 @@ outColor=vec4(color*shape*vLight.x,shape*vLight.x);}`;
   }
   function frame(now){
     requestAnimationFrame(frame);if(document.hidden)return;
-    const dt=Math.min(.05,last?(now-last)/1e3:1/60);last=now;
+    // the ribbons drift slowly, so 30 redraws a second looks the same and halves the work
+    if(last&&now-last<30)return;
+    const dt=Math.min(.1,last?(now-last)/1e3:1/30);last=now;
     t+=dt*P.speed;roll+=dt*P.speed*P.roll;flow+=dt*P.flow*12;intro+=dt;
     look.vx+=(30*(tgt.x-look.x)-11*look.vx)*dt;look.vy+=(30*(tgt.y-look.y)-11*look.vy)*dt;look.x+=look.vx*dt;look.y+=look.vy*dt;
     draw();
@@ -809,8 +811,8 @@ requestAnimationFrame(frame)})();
 (function(){const cv=$('#web');if(!cv)return;const c=cv.getContext('2d');if(!c)return;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,PAL=[[110,180,255],[91,227,160],[255,176,96],[255,79,106]];
 let W=0,H=0,dpr=1,N=[],P=[],S=[],mx=-999,my=-999,tmx=-999,tmy=-999,last=performance.now(),LINK=135;
-function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);LINK=W<600?105:140;
- const n=Math.min(150,Math.round(W*H/7500));N=[];for(let i=0;i<n;i++)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,g:0,r:1.2+Math.random()*1.4});P=[]}
+function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);LINK=W<600?105:140;
+ const n=Math.min(110,Math.round(W*H/9000));N=[];for(let i=0;i<n;i++)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,g:0,r:1.2+Math.random()*1.4});P=[]}
 size();addEventListener('resize',size);
 const mv=e=>{const q=e.touches?e.touches[0]:e;tmx=q.clientX;tmy=q.clientY;if(mx<-900){mx=tmx;my=tmy}};
 addEventListener('pointermove',mv,{passive:true});addEventListener('touchmove',mv,{passive:true});
@@ -1031,10 +1033,12 @@ function startEcg(){
     ctx.stroke();lastY=py;ctx.shadowBlur=0;
   }
   if(calm){seg(0,W);return}
-  ecgOn=true;
+  ecgOn=true;let ecgVis=true;
+  // pause the trace while the hero is scrolled out of view
+  try{new IntersectionObserver(e=>{ecgVis=e[0].isIntersecting}).observe(cv)}catch(e){}
   function frame(now){
     if(!ecgOn)return;requestAnimationFrame(frame);
-    if(document.hidden){t0=0;return}
+    if(document.hidden||!ecgVis){t0=0;return}
     const dt=Math.min(.05,t0?(now-t0)/1000:1/60);t0=now;
     const nx=x+dt*150*(1+scrollBoost);
     // fade older trace, erase a gap ahead of the head, like a monitor sweep
@@ -1063,6 +1067,7 @@ function startPulseFx(){
   fxOn=true;const w=$('#intro'),c=$('#introc'),box=$('#bpm'),num=$('#bpmn'),zn=$('#bpmz'),bars=[...document.querySelectorAll('#bpmb i')],heart=$('#bpmh'),bar=$('#ipbar'),peak=$('#peak');
   box.classList.add('on');
   let sk=0,skv=0,bpm=62,phase=0,last=0,shown=-1,gfT=0,zone=-1,peaked=false;
+  const cv={},setv=(k,v)=>{if(cv[k]!==v){cv[k]=v;c.style.setProperty(k,v)}};
   const loop=now=>{
     if(!fxOn||!introOn)return;requestAnimationFrame(loop);
     const dt=Math.min(.05,last?(now-last)/1000:1/60);last=now;
@@ -1070,24 +1075,19 @@ function startPulseFx(){
     // a spring, so the lean overshoots a little and settles when scrolling stops
     const target=Math.max(-5,Math.min(5,v*.18));
     skv+=((target-sk)*140-skv*13)*dt;sk+=skv*dt;
-    c.style.setProperty('--sk',sk.toFixed(3));
-    c.style.setProperty('--st',(Math.min(1,av/40)*.14).toFixed(3));
-    c.style.setProperty('--rgb',Math.min(6,av/7).toFixed(2));
+    setv('--sk',Math.abs(sk)<.05?'0':sk.toFixed(1));
+    setv('--st',(Math.min(1,av/40)*.14).toFixed(2));
+    setv('--rgb',av<3?'0':Math.min(6,av/7).toFixed(0));
     // heart rate rises quickly with scroll speed and cools down slowly
     const tb=62+av*2.6;bpm+=(tb-bpm)*(tb>bpm?.12:.02);
     const heat=Math.min(1,(bpm-62)/90);
-    const prev=phase;phase+=dt*bpm/60;const f=phase%1,beat=Math.exp(-(((f-.08)/.05)**2))+.5*Math.exp(-(((f-.26)/.06)**2));
+    phase+=dt*bpm/60;const f=phase%1,beat=Math.exp(-(((f-.08)/.05)**2))+.5*Math.exp(-(((f-.26)/.06)**2));
     heart.style.transform=`scale(${(1+beat*.28).toFixed(3)})`;
     const r=Math.round(bpm);if(r!==shown){num.textContent=r;shown=r}
-    box.style.setProperty('--heat',heat.toFixed(3));
+    const hv=heat.toFixed(2);if(hv!==box._h){box._h=hv;box.style.setProperty('--heat',hv)}
     // zone label, colour and bars
     let z=0;for(let i=0;i<ZONES.length;i++)if(bpm>=ZONES[i][0])z=i;
     if(z!==zone){zone=z;zn.textContent=ZONES[z][1];box.style.setProperty('--zc',ZONES[z][2]);bars.forEach((b,i)=>b.classList.toggle('on',i<=z))}
-    // on each heartbeat once you're warmed up, the page thumps
-    if(Math.floor(phase)!==Math.floor(prev)&&bpm>95){
-      c.style.transformOrigin=`50% ${w.scrollTop+w.clientHeight/2}px`;
-      c.animate([{transform:'scale(1)'},{transform:`scale(${1+.004+heat*.012})`},{transform:'scale(1)'}],{duration:220,easing:'ease-out'});
-    }
     // hitting the peak zone flashes "PEAK ZONE" (and buzzes phones)
     if(z===4&&!peaked){peaked=true;
       peak.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1.05)',offset:.25},{opacity:0,transform:'scale(1.25)'}],{duration:1100,easing:'ease-out'});
