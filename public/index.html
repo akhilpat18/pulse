@@ -427,32 +427,34 @@ async function send(text,img,label){
   const hist=st.chat.slice(0,-2).slice(-8);while(hist.length&&hist[0].r!=='user')hist.shift();
   const msgs=hist.map(m=>({role:m.r,content:m.c}));
   const prompt=img?`${ctx()}\n\nThe user sent a camera frame while exercising. ${text||'Give form feedback.'} Describe what you see (joint angles, back position, knees, balance) and give 2–3 concrete cues. If no person or exercise is visible, say so and tell them how to reframe.`:`${ctx()}\n\nUser: ${text}${isPlan?'\n\nThis is a request to plan their day. Lay out the whole day in order from waking up to bedtime'+(st.sleep?' (they usually go to sleep at '+st.sleep+', so end with a wind-down and bed at that time)':'')+', with rough times, fitting in their workout, meals and habits. Up to 170 words for this reply.':''}`;
-  msgs.push({role:'user',content:prompt});
   try{
-    const r=await ask(msgs,{img,onText:({text:t})=>{bub.textContent=t;}});
-    st.chat[st.chat.length-1].c=r.text;bub.textContent=r.text;
-    if(isPlan){st.chat.push({r:'assistant',c:'Adding this to your Plan…'});render();await buildPlan(r.text)}
-  }catch(e){st.chat[st.chat.length-1].c=errMsg(e);bub.textContent=errMsg(e)}
+    if(isPlan){
+      bub.innerHTML='<span class="think">Planning your day…</span>';
+      const t=await planDay(msgs,text);st.chat[st.chat.length-1].c=t;bub.textContent=t;
+    }else{
+      msgs.push({role:'user',content:prompt});
+      const r=await ask(msgs,{img,onText:({text:t})=>{bub.textContent=t;}});
+      st.chat[st.chat.length-1].c=r.text;bub.textContent=r.text;
+    }
+  }catch(e){const m=isPlan&&!(e&&ERR[e.code])?'I couldn’t plan your day just now. Ask me again to retry.':errMsg(e);st.chat[st.chat.length-1].c=m;bub.textContent=m}
   busy=false;save();if(isPlan)render();scrollLog();
 }
 /* JSON replies sometimes come back broken: ask once more before giving up */
 async function askTwice(p,o){try{return await ask(p,o)}catch(e){if(e&&(e.code==='bad_access_code'||e.code==='refused'||e.code==='too_many_requests'||e.code==='key_limit'||e.code==='daily_limit'))throw e;return await ask(p,o)}}
 /* turn the coach's day plan into a timeline for the Plan tab */
-async function buildPlan(txt){
-  const last=st.chat[st.chat.length-1];
-  try{
-    const r=await askTwice(`${ctx()}\n\nHere is the day plan you just gave the user:\n"""${txt}"""\nTurn it into an ordered timeline for today, from waking up to bedtime. Keep every activity from the plan, in the same order, and keep its times. Return JSON only: {"items":[{"time":string like "7:00 AM","title":string under 6 words,"detail":string under 18 words}]} with 4-12 items in time order.${st.sleep?` The last item must be going to bed at ${st.sleep}, with a wind-down step just before it.`:''} Also include "workout": every exercise from the plan, for the user's Train tab, as {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]}. List each exercise or workout activity in the plan (for example a walk, push-ups or stretching) as its own exercise, in the order they come up; if the plan names a workout without saying which exercises, fill in 4-7 that fit this user's goal (${st.goal}), level (${st.level}) and equipment (${st.equip}). Each cue is one short form tip. Use "workout":null only if the plan has no exercise at all.`,{json:true});
-    const items=(r&&r.items||[]).filter(x=>x&&x.title).slice(0,14).map(x=>({time:String(x.time||''),title:String(x.title),detail:String(x.detail||''),done:false}));
-    if(!items.length)throw 0;
-    st.dayPlan={d:today(),items};st.planChip=true;
-    const w=r.workout,ex=(w&&Array.isArray(w.exercises)?w.exercises:[]).filter(e=>e&&e.name).slice(0,10);
-    if(ex.length){
-      st.workout={title:String(w.title||'Today’s workout'),minutes:Number(w.minutes)||st.min,warmup:(Array.isArray(w.warmup)?w.warmup:[]).map(String).slice(0,4),
-        exercises:ex.map(e=>({name:String(e.name),sets:Number(e.sets)||1,reps:String(e.reps||''),rest:String(e.rest||''),cue:String(e.cue||''),done:false})),fromPlan:today()};
-      last.c='I’ve added this to your Plan tab, laid out from morning to night, and put the exercises in your Train tab.';
-    }else last.c='I’ve added this to your Plan tab, laid out from morning to night.';
-  }catch(e){const lim=e&&(e.code==='key_limit'||e.code==='daily_limit'||e.code==='too_many_requests');
-    last.c='I couldn’t add this to your Plan tab'+(lim?': '+errMsg(e):'. Ask me to plan your day again to retry.')}
+/* "Plan my day": one request returns the day's steps and the workout together,
+   so the chat, the Plan tab and the Train tab fill in at the same moment */
+async function planDay(msgs,userText){
+  msgs.push({role:'user',content:`${ctx()}\n\nUser: ${userText}\n\nPlan their whole day in order from waking up to bedtime, with times, fitting in their workout, meals and habits. Return JSON only: {"intro":one warm sentence under 25 words,"items":[{"time":string like "7:00 AM","title":string under 6 words,"detail":string under 18 words}]} with 4-12 items in time order.${st.sleep?` The last item must be going to bed at ${st.sleep}, with a wind-down step just before it.`:''} Also include "workout": every exercise in the plan, for the user's Train tab, as {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]}. List each exercise or workout activity in the plan (for example a walk, push-ups or stretching) as its own exercise, in the order they come up; if the plan names a workout without saying which exercises, fill in 4-7 that fit this user's goal (${st.goal}), level (${st.level}) and equipment (${st.equip}). Each cue is one short form tip. Use "workout":null only if the plan has no exercise at all.`});
+  const r=await askTwice(msgs,{json:true});
+  const items=(r&&r.items||[]).filter(x=>x&&x.title).slice(0,14).map(x=>({time:String(x.time||''),title:String(x.title),detail:String(x.detail||''),done:false}));
+  if(!items.length)throw{code:'invalid_json'};
+  st.dayPlan={d:today(),items};st.planChip=true;
+  const w=r.workout,ex=(w&&Array.isArray(w.exercises)?w.exercises:[]).filter(e=>e&&e.name).slice(0,10);
+  if(ex.length)st.workout={title:String(w.title||'Today’s workout'),minutes:Number(w.minutes)||st.min,warmup:(Array.isArray(w.warmup)?w.warmup:[]).map(String).slice(0,4),
+    exercises:ex.map(e=>({name:String(e.name),sets:Number(e.sets)||1,reps:String(e.reps||''),rest:String(e.rest||''),cue:String(e.cue||''),done:false})),fromPlan:today()};
+  const lines=items.map(x=>`${x.time?x.time+' · ':''}${x.title}${x.detail?' — '+x.detail:''}`).join('\n');
+  return `${r.intro?String(r.intro).trim()+'\n\n':''}${lines}\n\n${ex.length?'I’ve added this to your Plan tab and put the exercises in your Train tab.':'I’ve added this to your Plan tab.'}`;
 }
 function formCheck(extra,done){
   openCam('form','Form check','Set your phone down, step back so your whole body is in frame, then tap capture. You get 5 seconds.',async b=>{
