@@ -473,8 +473,8 @@ function vTrain(){
   <h3>Time</h3>${opt('min',[15,30,45,60])}
   <button class="btn" data-act="gen" style="width:100%" ${busy?'disabled':''}>Generate workout</button><p id="gerr" class="err"></p></div>
   ${w?`<div class="card">${w.fromPlan===today()?'<p class="dim sm" style="margin:0 0 4px">From today’s plan</p>':''}<h2>${esc(w.title)}</h2><p class="dim sm">${esc(w.minutes)} min · warm-up: ${esc((w.warmup||[]).join(', '))}</p>
-  ${w.exercises.map((e,i)=>`<div class="ex"><div class="row"><button class="chk ${e.done?'on':''}" data-act="exdone" data-i="${i}" aria-label="Mark done">${e.done?'✓':''}</button><div class="grow"><b>${esc(e.name)}</b><div class="dim sm">${esc(e.sets)} × ${esc(e.reps)} · rest ${esc(e.rest)}</div></div><button class="btn sm ghost" data-act="exform" data-i="${i}">Check form</button></div>
-  <p class="sm dim" style="margin-left:40px">${esc(e.cue)}</p>${e.fb?`<p class="sm" style="margin-left:40px;color:var(--ice)">${esc(e.fb)}</p>`:''}</div>`).join('')}
+  ${w.exercises.map((e,i)=>`<div class="ex"><div class="row"><div class="grow"><b>${esc(e.name)}</b><div class="dim sm">${esc(e.sets)} × ${esc(e.reps)} · rest ${esc(e.rest)}</div></div><button class="btn sm ghost" data-act="exform" data-i="${i}">Check form</button></div>
+  <p class="sm dim">${esc(e.cue)}</p>${e.fb?`<p class="sm" style="color:var(--ice)">${esc(e.fb)}</p>`:''}</div>`).join('')}
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="rest">Rest timer 60s</button><span id="rt" class="big" style="font-size:1.4rem"></span></div></div>`:''}`;
 }
 async function gen(){
@@ -541,7 +541,6 @@ document.addEventListener('click',e=>{
     case'resurvey':startSurvey();break;
     case'formcheck':formCheck('',b=>send('Check my form from this frame.',b,'📷 Form check'));break;
     case'gen':gen();break;
-    case'exdone':{const x=st.workout.exercises[+d.i];x.done=!x.done;save();render();break}
     case'exform':exForm(+d.i);break;
     case'rest':restTimer();break;
     case'ptog':{const x=st.dayPlan&&st.dayPlan.items[+d.i];if(x){x.done=!x.done;save();render()}break}
