@@ -191,8 +191,25 @@ assert.equal(res.status, 200); await res.text();
     res = await handleCoach(req({ messages: [{ role: "user", content: "x" }], json }), { ...env, GEMINI_MODEL: "gemini-busy-" + json });
     assert.equal(res.status, 200);
     assert.deepEqual(await lines(res), [{ t: "{}" }, { done: true, stop: "stop" }], "json=" + json);
-    assert.equal(seen[0], "gemini-busy-" + json); assert.notEqual(seen[1], "gemini-busy-" + json);
+    const b = "gemini-busy-" + json;
+    // JSON replies ask the busy model twice more before moving on; chat moves on at once.
+    if (json) assert.deepEqual(seen.slice(0, 4).map((m) => m === b), [true, true, true, false]);
+    else { assert.equal(seen[0], b); assert.notEqual(seen[1], b); }
   }
+}
+
+// 10c. a JSON reply cut off once by a busy spike is asked again from the same model
+{
+  const busy = `data: ${JSON.stringify(chunk(""))}\r\n\r\ndata: {"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}\r\n\r\n`;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("/models?")) return listResponse();
+    seen.push(String(url).match(/models\/([^:]+):/)[1]);
+    return seen.length === 1 ? new Response(busy, { headers: { "content-type": "text/event-stream" } }) : ok([chunk('{"a":1}', "STOP")])();
+  };
+  res = await handleCoach(req({ messages: [{ role: "user", content: "x" }], json: true }), { ...env, GEMINI_MODEL: "gemini-spiky" });
+  assert.deepEqual(await lines(res), [{ t: '{"a":1}' }, { done: true, stop: "stop" }]);
+  assert.deepEqual(seen, ["gemini-spiky", "gemini-spiky"]);
 }
 
 // 11. model override

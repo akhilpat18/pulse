@@ -451,7 +451,8 @@ async function buildPlan(txt){
         exercises:ex.map(e=>({name:String(e.name),sets:Number(e.sets)||1,reps:String(e.reps||''),rest:String(e.rest||''),cue:String(e.cue||''),done:false})),fromPlan:today()};
       last.c='I’ve added this to your Plan tab, laid out from morning to night, and put the exercises in your Train tab.';
     }else last.c='I’ve added this to your Plan tab, laid out from morning to night.';
-  }catch(e){last.c='I couldn’t add this to your Plan tab. Ask me to plan your day again to retry.'}
+  }catch(e){const lim=e&&(e.code==='key_limit'||e.code==='daily_limit'||e.code==='too_many_requests');
+    last.c='I couldn’t add this to your Plan tab'+(lim?': '+errMsg(e):'. Ask me to plan your day again to retry.')}
 }
 function formCheck(extra,done){
   openCam('form','Form check','Set your phone down, step back so your whole body is in frame, then tap capture. You get 5 seconds.',async b=>{
