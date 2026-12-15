@@ -509,7 +509,9 @@ function exStop(){clearInterval(exRunT);exRun=null}
 function exPanel(e,i){
   const drop=exDrop?' drop':'';
   const tut=`https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' exercise proper form tutorial')}`;
-  if(!exRun||exRun.i!==i)return `<div class="exd${drop}"><a class="btn ghost" href="${tut}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch tutorial</a><button class="btn" data-act="exstart" data-i="${i}">Start exercise</button></div>`;
+  const has3d=window.PulseTutorial&&PulseTutorial.match(e.name);
+  const watch=has3d?`<button class="btn ghost" data-act="extut" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch tutorial</button>`:`<a class="btn ghost" href="${tut}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch tutorial</a>`;
+  if(!exRun||exRun.i!==i)return `<div class="exd${drop}">${watch}<button class="btn" data-act="exstart" data-i="${i}">Start exercise</button></div>`;
   const sets=Math.max(1,Number(e.sets)||1),r=exRun;
   if(r.phase==='work')return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Set ${r.set} of ${sets}</b><div class="dim sm">${esc(e.reps)}${e.cue?' · '+esc(e.cue):''}</div></div><button class="btn" data-act="exset">Finished set</button></div>`;
   if(r.phase==='rest')return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Rest</b> <span class="dim sm">before set ${r.set} of ${sets}</span><div class="big" id="exrest">${r.left}s</div></div><button class="btn ghost" data-act="exskip">Skip rest</button></div>`;
@@ -583,6 +585,7 @@ document.addEventListener('click',e=>{
     case'gen':gen();break;
     case'exform':exForm(+d.i);break;
     case'exopen':{const i=+d.i;if(exOpen===i){exOpen=-1}else{exOpen=i;exDrop=true}if(exRun&&exRun.i!==exOpen)exStop();render();exDrop=false;break}
+    case'extut':{const ex=st.workout&&st.workout.exercises[+d.i];if(ex)PulseTutorial.open(ex.name);break}
     case'exstart':exStop();exRun={i:+d.i,set:1,phase:'work',left:0};render();break;
     case'exset':exFinishSet();break;
     case'exskip':exNextSet();break;
@@ -1218,5 +1221,6 @@ nav();render();
 const boot=()=>{try{startIntro()}catch(e){document.body.classList.remove('in');try{startSurvey()}catch(e2){document.body.classList.remove('sv')}}};
 Promise.race([loadLibs(),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(boot);
 </script>
+<script src="/tutorial.js" defer></script>
 </body>
 </html>
