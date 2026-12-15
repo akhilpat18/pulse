@@ -48,6 +48,22 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none;flex:none;color:#06150d}
 .chk.on{background:var(--ok);border-color:var(--ok)}
 .ex{border-top:1px solid var(--line);padding:12px 0}.ex:first-child{border:0}
+/* tap an exercise: a panel drops below with Watch tutorial / Start exercise */
+.exh{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:12px;padding:2px 0}
+.exh:focus-visible{outline:2px solid var(--ice,#9ad7ff);outline-offset:4px}
+.exh .chev{margin-left:auto;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;opacity:.55;transition:transform .25s}
+.exh[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.exd{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px;border-radius:18px;background:color-mix(in srgb,var(--pan2) 55%,transparent);border:1px solid var(--line)}
+.exd>.btn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center;white-space:nowrap;padding:12px 10px;font-size:.95rem}
+@media(max-width:400px){.exd{padding:8px;gap:8px}.exd>.btn{font-size:.9rem;padding:12px 8px}.exd>.btn svg{display:none}}
+.exd>.btn.ghost{border:1px solid var(--line)}
+.exd .exs+.btn{flex:none;padding:12px 16px}
+.exd .btn svg{width:18px;height:18px;flex:none}
+.exd .exs{flex:1;min-width:0}
+.exd .big{font-size:1.5rem}
+.exd.drop{animation:exdrop .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes exdrop{from{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.exd.drop{animation:none}.exh .chev{transition:none}}
 .tag{display:inline-block;font-size:.75rem;padding:3px 10px;border-radius:99px;background:var(--pan2)}
 .tag.notable{background:color-mix(in srgb,var(--ac) 30%,transparent)}.tag.mild{background:color-mix(in srgb,#ffd166 30%,transparent)}.tag.ok{background:color-mix(in srgb,var(--ok) 30%,transparent)}
 .hist{display:flex;align-items:flex-end;gap:5px;height:70px}.hist i{flex:1;background:var(--ice);border-radius:5px 5px 2px 2px;min-height:4px}
@@ -452,7 +468,7 @@ async function planDay(msgs,userText){
   st.dayPlan={d:today(),items};st.planChip=true;
   const w=r.workout,ex=(w&&Array.isArray(w.exercises)?w.exercises:[]).filter(e=>e&&e.name).slice(0,10);
   if(ex.length)st.workout={title:String(w.title||'Today’s workout'),minutes:Number(w.minutes)||st.min,warmup:(Array.isArray(w.warmup)?w.warmup:[]).map(String).slice(0,4),
-    exercises:ex.map(e=>({name:String(e.name),sets:Number(e.sets)||1,reps:String(e.reps||''),rest:String(e.rest||''),cue:String(e.cue||''),done:false})),fromPlan:today()};
+    exercises:ex.map(e=>({name:String(e.name),sets:Number(e.sets)||1,reps:String(e.reps||''),rest:String(e.rest||''),cue:String(e.cue||''),done:false})),fromPlan:today()};exOpen=-1;exStop();
   const lines=items.map(x=>`${x.time?x.time+' · ':''}${x.title}${x.detail?' — '+x.detail:''}`).join('\n');
   return `${r.intro?String(r.intro).trim()+'\n\n':''}${lines}\n\n${ex.length?'I’ve added this to your Plan tab and put the exercises in your Train tab.':'I’ve added this to your Plan tab.'}`;
 }
@@ -473,19 +489,43 @@ function vTrain(){
   <h3>Time</h3>${opt('min',[15,30,45,60])}
   <button class="btn" data-act="gen" style="width:100%" ${busy?'disabled':''}>Generate workout</button><p id="gerr" class="err"></p></div>
   ${w?`<div class="card">${w.fromPlan===today()?'<p class="dim sm" style="margin:0 0 4px">From today’s plan</p>':''}<h2>${esc(w.title)}</h2><p class="dim sm">${esc(w.minutes)} min · warm-up: ${esc((w.warmup||[]).join(', '))}</p>
-  ${w.exercises.map((e,i)=>`<div class="ex"><div class="row"><div class="grow"><b>${esc(e.name)}</b><div class="dim sm">${esc(e.sets)} × ${esc(e.reps)} · rest ${esc(e.rest)}</div></div><button class="btn sm ghost" data-act="exform" data-i="${i}">Check form</button></div>
-  <p class="sm dim">${esc(e.cue)}</p>${e.fb?`<p class="sm" style="color:var(--ice)">${esc(e.fb)}</p>`:''}</div>`).join('')}
+  ${w.exercises.map((e,i)=>`<div class="ex"><div class="row"><button class="exh" data-act="exopen" data-i="${i}" aria-expanded="${exOpen===i}"><span class="grow"><b>${esc(e.name)}</b><span class="dim sm" style="display:block">${esc(e.sets)} × ${esc(e.reps)} · rest ${esc(e.rest)}</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button class="btn sm ghost" data-act="exform" data-i="${i}">Check form</button></div>
+  <p class="sm dim">${esc(e.cue)}</p>${e.fb?`<p class="sm" style="color:var(--ice)">${esc(e.fb)}</p>`:''}${exOpen===i?exPanel(e,i):''}</div>`).join('')}
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="rest">Rest timer 60s</button><span id="rt" class="big" style="font-size:1.4rem"></span></div></div>`:''}`;
 }
 async function gen(){
   if(busy)return;busy=true;render();
   try{
     const r=await ask(`Create a ${st.min}-minute workout. Goal: ${st.goal}. Level: ${st.level}. Equipment: ${st.equip}. Train ${st.days} days a week. Avoid or modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None'&&!x.startsWith('No pain')).join(', ')||'nothing'}. Tone of cues: ${st.style}. Return JSON only: {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]} with 5-7 exercises, each cue one short form tip.`,{json:true});
-    r.exercises.forEach(e=>e.done=false);st.workout=r;save();
+    r.exercises.forEach(e=>e.done=false);st.workout=r;exOpen=-1;exStop();save();
   }catch(e){busy=false;render();$('#gerr').textContent=errMsg(e);return}
   busy=false;render();
 }
 let rtI;
+/* exercise panel: which exercise is open, and the set-by-set run (not saved) */
+let exOpen=-1,exRun=null,exRunT,exDrop=false;
+const restSecs=r=>{const n=parseFloat(String(r||'').replace(/^[^\d]*/,''));return n>0?Math.round(/min/i.test(r)?n*60:n):60};
+function exStop(){clearInterval(exRunT);exRun=null}
+function exPanel(e,i){
+  const drop=exDrop?' drop':'';
+  const tut=`https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' exercise proper form tutorial')}`;
+  if(!exRun||exRun.i!==i)return `<div class="exd${drop}"><a class="btn ghost" href="${tut}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch tutorial</a><button class="btn" data-act="exstart" data-i="${i}">Start exercise</button></div>`;
+  const sets=Math.max(1,Number(e.sets)||1),r=exRun;
+  if(r.phase==='work')return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Set ${r.set} of ${sets}</b><div class="dim sm">${esc(e.reps)}${e.cue?' · '+esc(e.cue):''}</div></div><button class="btn" data-act="exset">Finished set</button></div>`;
+  if(r.phase==='rest')return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Rest</b> <span class="dim sm">before set ${r.set} of ${sets}</span><div class="big" id="exrest">${r.left}s</div></div><button class="btn ghost" data-act="exskip">Skip rest</button></div>`;
+  const next=st.workout.exercises[i+1];
+  return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Done, nice work!</b><div class="dim sm">${sets} ${sets>1?'sets':'set'} of ${esc(e.name)} finished.</div></div>${next?`<button class="btn" data-act="exnext">Next exercise</button>`:''}</div>`;
+}
+function exNextSet(){
+  const r=exRun;if(!r)return;clearInterval(exRunT);r.phase='work';navigator.vibrate&&navigator.vibrate(200);render();
+}
+function exFinishSet(){
+  const r=exRun;if(!r)return;const e=st.workout.exercises[r.i],sets=Math.max(1,Number(e.sets)||1);
+  if(r.set>=sets){r.phase='done';render();return}
+  r.set++;r.phase='rest';r.left=restSecs(e.rest);render();
+  clearInterval(exRunT);exRunT=setInterval(()=>{if(!exRun||exRun.phase!=='rest'){clearInterval(exRunT);return}
+    exRun.left--;const el=$('#exrest');if(el)el.textContent=exRun.left+'s';if(exRun.left<=0)exNextSet()},1000);
+}
 function restTimer(){clearInterval(rtI);let n=60;const el=$('#rt');el.textContent=n;rtI=setInterval(()=>{n--;if(!$('#rt')){clearInterval(rtI);return}$('#rt').textContent=n>0?n:'Go!';if(n<=0){clearInterval(rtI);navigator.vibrate&&navigator.vibrate(200)}},1000)}
 function exForm(i){
   const e=st.workout.exercises[i];
@@ -542,6 +582,11 @@ document.addEventListener('click',e=>{
     case'formcheck':formCheck('',b=>send('Check my form from this frame.',b,'📷 Form check'));break;
     case'gen':gen();break;
     case'exform':exForm(+d.i);break;
+    case'exopen':{const i=+d.i;if(exOpen===i){exOpen=-1}else{exOpen=i;exDrop=true}if(exRun&&exRun.i!==exOpen)exStop();render();exDrop=false;break}
+    case'exstart':exStop();exRun={i:+d.i,set:1,phase:'work',left:0};render();break;
+    case'exset':exFinishSet();break;
+    case'exskip':exNextSet();break;
+    case'exnext':{const i=exRun?exRun.i+1:exOpen+1;exStop();exOpen=i;exDrop=true;render();exDrop=false;break}
     case'rest':restTimer();break;
     case'ptog':{const x=st.dayPlan&&st.dayPlan.items[+d.i];if(x){x.done=!x.done;save();render()}break}
     case'planday':go('coach');if(!st.helloWait)send('Plan my day');break;
