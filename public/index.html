@@ -386,7 +386,7 @@ function dailyHello(){
 }
 function render(){
   if(tab==='coach'&&!busy)dailyHello();
-  const v={coach:vCoach,train:()=>vTrain()+vPosture(),fuel:vFuel,habits:vHabits}[tab]();
+  const v={coach:vCoach,train:vTrain,fuel:vFuel,habits:vHabits}[tab]();
   $('#main').innerHTML=v;
   if(tab==='coach')scrollLog();
 }
@@ -497,26 +497,6 @@ function exForm(i){
   });
 }
 
-function vPosture(){
-  const p=st.posture,l=p[p.length-1];
-  return `<h2 id="posture" style="margin-top:34px;padding-top:6px">Posture check</h2><p class="dim">Stand side-on for the clearest read. Your camera frame goes to the coach once you capture, nothing is recorded.</p>
-  <button class="btn" data-act="scan" style="width:100%;margin-top:8px" ${busy?'disabled':''}>Open camera</button><p id="perr" class="err"></p>
-  ${l?`<div class="card"><div class="row"><div class="big">${l.score??'–'}</div><div class="grow"><b>${l.score==null?'Couldn’t read the frame':'Posture score'}</b><div class="dim sm">${esc(l.note||'')}</div></div></div>
-  ${(l.findings||[]).map(f=>`<div class="row" style="margin-top:10px"><span class="tag ${esc(f.severity)}">${esc(f.severity)}</span><span class="sm"><b>${esc(f.area)}</b>: ${esc(f.issue)}</span></div>`).join('')}
-  ${(l.fixes||[]).length?`<h3 style="margin-top:16px">Try this</h3>${l.fixes.map(f=>`<p class="sm">• ${esc(f)}</p>`).join('')}`:''}</div>`:`<div class="card dim">No scans yet. Tap Open camera to get your first score.</div>`}
-  ${p.length>1?`<div class="card"><h3>Trend</h3><div class="hist" style="margin-top:10px">${p.slice(-14).map(x=>`<i style="height:${x.score||5}%" title="${x.score}"></i>`).join('')}</div></div>`:''}`;
-}
-function scan(){
-  openCam('posture','Posture scan','Stand side-on, about 2 m away, arms relaxed. Head to feet in frame. You get 5 seconds.',async b=>{
-    if(!(await getS())||!IMG){$('#perr').textContent='Posture analysis needs image support, which isn’t available here.';return}
-    busy=true;render();
-    try{
-      const r=await ask(`You are a posture coach reviewing one photo. The user reports discomfort in: ${(st.pain||[]).filter(x=>!x.startsWith('No pain')).join(', ')||'nothing specific'}; mention those areas first. Assess head/neck position, shoulders, upper back, pelvis tilt and knees as visible. Return JSON only: {"score":number 0-100 or null if no full person visible,"note":string under 20 words,"findings":[{"area":string,"issue":string,"severity":"ok"|"mild"|"notable"}],"fixes":[string,string,string]}. Be honest, not medical advice. If you can't tell, say so in note and use null.`,{img:b,json:true});
-      r.t=Date.now();st.posture.push(r);save();
-    }catch(e){busy=false;render();$('#perr').textContent=errMsg(e);return}
-    busy=false;render();
-  });
-}
 
 function vFuel(){
   const k=Math.round(sum('kcal')),pct=Math.min(1,k/st.kcal),R=54,C=2*Math.PI*R;
@@ -566,7 +546,7 @@ document.addEventListener('click',e=>{
     case'rest':restTimer();break;
     case'ptog':{const x=st.dayPlan&&st.dayPlan.items[+d.i];if(x){x.done=!x.done;save();render()}break}
     case'planday':go('coach');if(!st.helloWait)send('Plan my day');break;
-    case'scan':scan();break;
+
     case'logmeal':{const i=$('#min');if(i.value.trim())logMeal(i.value.trim());break}
     case'mealpic':openCam('meal','Snap your meal','Frame the plate from above and tap capture.',async b=>{if(!(await getS())||!IMG){$('#ferr').textContent='Photo logging needs image support, which isn’t available here.';return}logMeal('',b)});break;
     case'delmeal':dayMeals().splice(+d.i,1);save();render();break;
