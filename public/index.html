@@ -460,8 +460,10 @@ async function askTwice(p,o){try{return await ask(p,o)}catch(e){if(e&&(e.code===
 /* turn the coach's day plan into a timeline for the Plan tab */
 /* "Plan my day": one request returns the day's steps and the workout together,
    so the chat, the Plan tab and the Train tab fill in at the same moment */
+/* steer exercise names toward ones with an animated 3D tutorial */
+const exHint=()=>window.PulseMoves?` When an exercise fits, name it exactly as in this list (these have animated tutorials): ${PulseMoves.names.join(', ')}.`:'';
 async function planDay(msgs,userText){
-  msgs.push({role:'user',content:`${ctx()}\n\nUser: ${userText}\n\nPlan their whole day in order from waking up to bedtime, with times, fitting in their workout, meals and habits. Return JSON only: {"intro":one warm sentence under 25 words,"items":[{"time":string like "7:00 AM","title":string under 6 words,"detail":string under 18 words}]} with 4-12 items in time order.${st.sleep?` The last item must be going to bed at ${st.sleep}, with a wind-down step just before it.`:''} Also include "workout": every exercise in the plan, for the user's Train tab, as {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]}. List each exercise or workout activity in the plan (for example a walk, push-ups or stretching) as its own exercise, in the order they come up; if the plan names a workout without saying which exercises, fill in 4-7 that fit this user's goal (${st.goal}), level (${st.level}) and equipment (${st.equip}). Each cue is one short form tip. Use "workout":null only if the plan has no exercise at all.`});
+  msgs.push({role:'user',content:`${ctx()}\n\nUser: ${userText}\n\nPlan their whole day in order from waking up to bedtime, with times, fitting in their workout, meals and habits. Return JSON only: {"intro":one warm sentence under 25 words,"items":[{"time":string like "7:00 AM","title":string under 6 words,"detail":string under 18 words}]} with 4-12 items in time order.${st.sleep?` The last item must be going to bed at ${st.sleep}, with a wind-down step just before it.`:''} Also include "workout": every exercise in the plan, for the user's Train tab, as {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]}.${exHint()} List each exercise or workout activity in the plan (for example a walk, push-ups or stretching) as its own exercise, in the order they come up; if the plan names a workout without saying which exercises, fill in 4-7 that fit this user's goal (${st.goal}), level (${st.level}) and equipment (${st.equip}). Each cue is one short form tip. Use "workout":null only if the plan has no exercise at all.`});
   const r=await askTwice(msgs,{json:true});
   const items=(r&&r.items||[]).filter(x=>x&&x.title).slice(0,14).map(x=>({time:String(x.time||''),title:String(x.title),detail:String(x.detail||''),done:false}));
   if(!items.length)throw{code:'invalid_json'};
@@ -496,7 +498,7 @@ function vTrain(){
 async function gen(){
   if(busy)return;busy=true;render();
   try{
-    const r=await ask(`Create a ${st.min}-minute workout. Goal: ${st.goal}. Level: ${st.level}. Equipment: ${st.equip}. Train ${st.days} days a week. Avoid or modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None'&&!x.startsWith('No pain')).join(', ')||'nothing'}. Tone of cues: ${st.style}. Return JSON only: {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]} with 5-7 exercises, each cue one short form tip.`,{json:true});
+    const r=await ask(`Create a ${st.min}-minute workout. Goal: ${st.goal}. Level: ${st.level}. Equipment: ${st.equip}. Train ${st.days} days a week. Avoid or modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None'&&!x.startsWith('No pain')).join(', ')||'nothing'}. Tone of cues: ${st.style}. Return JSON only: {"title":string,"minutes":number,"warmup":[string,string,string],"exercises":[{"name":string,"sets":number,"reps":string,"rest":string,"cue":string}]} with 5-7 exercises, each cue one short form tip.${exHint()}`,{json:true});
     r.exercises.forEach(e=>e.done=false);st.workout=r;exOpen=-1;exStop();save();
   }catch(e){busy=false;render();$('#gerr').textContent=errMsg(e);return}
   busy=false;render();
@@ -1221,6 +1223,7 @@ nav();render();
 const boot=()=>{try{startIntro()}catch(e){document.body.classList.remove('in');try{startSurvey()}catch(e2){document.body.classList.remove('sv')}}};
 Promise.race([loadLibs(),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(boot);
 </script>
+<script src="/tutorial-moves.js" defer></script>
 <script src="/tutorial.js" defer></script>
 </body>
 </html>
