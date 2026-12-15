@@ -32,7 +32,7 @@ fake(ok([chunk("Morning: "), chunk("walk.", "STOP")]));
 let res = await handleCoach(req({ messages: [{ role: "assistant", content: "Hi!" }, { role: "user", content: "Plan my day" }] }), env);
 assert.equal(res.status, 200);
 assert.deepEqual(await lines(res), [{ t: "Morning: " }, { t: "walk." }, { done: true, stop: "stop" }]);
-assert.match(lastUrl, /\/v1beta\/models\/gemini-flash-latest:streamGenerateContent/);
+assert.match(lastUrl, /\/v1beta\/models\/gemini-flash-lite-latest:streamGenerateContent/);
 assert.deepEqual(lastBody.contents, [{ role: "user", parts: [{ text: "Plan my day" }] }], "leading assistant turn dropped");
 assert.match(JSON.stringify(lastBody.systemInstruction), /You are Pulse/);
 
@@ -86,7 +86,7 @@ assert.equal(res.status, 200); await res.text();
   };
   res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
   assert.deepEqual(await lines(res), [{ t: "hi" }, { done: true, stop: "stop" }]);
-  assert.deepEqual(seen, ["gemini-flash-latest", "gemini-flash-lite-latest"]);
+  assert.deepEqual(seen, ["gemini-flash-lite-latest", "gemini-flash-latest"]);
   fake(apiErr(404, "NOT_FOUND", "model not found"));
   res = await handleCoach(req({ messages: [{ role: "user", content: "x" }] }), env);
   assert.equal(res.status, 502);
