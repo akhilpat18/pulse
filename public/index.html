@@ -79,6 +79,23 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .exbig{font:800 clamp(2.4rem,9vw,3.4rem)/1 Unbounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .exsmall{margin-top:6px;font-size:.8rem;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.12em}
 .exnote{font-size:.95rem}
+.exlive .expose{opacity:1;z-index:0;pointer-events:none}
+.extrack{position:absolute!important;top:10px;left:10px;z-index:2!important;display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:.78rem;font-weight:700;background:color-mix(in srgb,var(--bg) 72%,transparent);border:1px solid var(--line);backdrop-filter:blur(6px)}
+.extrack:empty{display:none}
+.extrack i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.extrack.on i{background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.2)}.extrack.warn i{background:#ffb020}
+.extrack b{font:800 .95rem/1 Unbounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.exfb{width:100%;max-width:440px;text-align:left;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--pan) 88%,transparent);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.exfb-h{display:flex;align-items:center;gap:12px}
+.exscore{--s:0;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:800 1.05rem/1 Unbounded,system-ui,sans-serif;background:radial-gradient(closest-side,var(--pan) 78%,transparent 80% 100%),conic-gradient(var(--ac) calc(var(--s)*1%),color-mix(in srgb,var(--tx) 14%,transparent) 0)}
+.exfb-h div{display:flex;flex-direction:column;gap:2px}
+.exfb ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.exfb li{display:flex;gap:8px;align-items:flex-start}
+.exfb li::before{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:800}
+.exfb li.ok::before{content:'✓';background:rgba(61,220,132,.18);color:#3ddc84}
+.exfb li.fix::before{content:'!';background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac)}
+.exai{margin:10px 0 0!important;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem;max-width:none!important}
+.exai.wait{color:var(--dim)}
 @media(prefers-reduced-motion:reduce){.exready{animation:none}.exlive.drop{animation:none}}
 @keyframes exdrop{from{opacity:0;transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.exd.drop{animation:none}.exh .chev{transition:none}}
@@ -553,7 +570,7 @@ function vTrain(){
   <button class="btn" data-act="gen" style="width:100%" ${busy?'disabled':''}>Generate workout</button><p id="gerr" class="err"></p></div>
   ${w?`<div class="card">${w.fromPlan===today()?'<p class="dim sm" style="margin:0 0 4px">From today’s plan</p>':''}<h2>${esc(w.title)}</h2><p class="dim sm">${esc(w.minutes)} min · warm-up: ${esc((w.warmup||[]).join(', '))}</p>
   ${w.exercises.map((e,i)=>`<div class="ex"><div class="row"><button class="exh" data-act="exopen" data-i="${i}" aria-expanded="${exOpen===i}"><span class="grow"><b>${esc(e.name)}</b><span class="dim sm" style="display:block">${esc(e.sets)} × ${esc(e.reps)} · rest ${esc(e.rest)}</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button class="btn sm ghost" data-act="exform" data-i="${i}">Check form</button></div>
-  <p class="sm dim">${esc(e.cue)}</p>${e.fb?`<p class="sm" style="color:var(--ice)">${esc(e.fb)}</p>`:''}${exOpen===i?exPanel(e,i):''}</div>`).join('')}
+  <p class="sm dim">${esc(e.cue||'')}</p>${e.fb?`<p class="sm" style="color:var(--ice)">${esc(e.fb)}</p>`:''}${exOpen===i?exPanel(e,i):''}</div>`).join('')}
   <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="rest">Rest timer 60s</button><span id="rt" class="big" style="font-size:1.4rem"></span></div></div>`:''}`;
 }
 async function gen(){
@@ -571,18 +588,19 @@ const restSecs=r=>{const n=parseFloat(String(r||'').replace(/^[^\d]*/,''));retur
 /* Start exercise: a second panel drops below with camera permission, Ready To Start!,
    a 3-2-1 countdown and the set timer, drawn as a spinning ring of text (CircularText) */
 let exCam=null,exRing=null,exAngle=0;
-function exCamStop(){if(exCam){exCam.getTracks().forEach(t=>t.stop());exCam=null}}
+let exBadgeT;
+function exCamStop(){clearInterval(exBadgeT);if(window.PulsePose)PulsePose.stop();if(exCam){exCam.getTracks().forEach(t=>t.stop());exCam=null}}
 function exStop(){clearInterval(exRunT);exRun=null;exCamStop();if(exRing){exRing.destroy();exRing=null}}
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // "30 seconds", "45s", "1 min" (and no reps) time a hold; anything else counts up
 const holdSecs=r=>{r=String(r||'');if(/rep/i.test(r))return 0;const m=r.match(/(\d+(?:\.\d+)?)\s*(s|sec|secs|second|seconds|min|mins|minute|minutes)\b/i);return m?Math.round(+m[1]*(/^m/i.test(m[2])?60:1)):0};
 function exLive(e,i,drop){
   const r=exRun,sets=Math.max(1,Number(e.sets)||1);
-  const vid=exCam?'<video id="exvid" class="exvid" autoplay playsinline muted aria-hidden="true"></video>':'';
+  const vid=exCam?'<video id="exvid" class="exvid" autoplay playsinline muted aria-hidden="true"></video><canvas id="expose" class="exvid expose" aria-hidden="true"></canvas><div id="extrack" class="extrack" role="status"></div>':'';
   if(r.phase==='cam')return `<div class="exlive${drop}" role="group" aria-label="Camera">
     <div class="excam-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg></div>
     <b>Use your camera while you train?</b>
-    <p class="dim sm">Pulse shows you a live mirror so you can watch your form. The video stays on your device and isn’t recorded or sent anywhere.</p>
+    <p class="dim sm">Pulse shows you a live mirror, follows your movement to count reps, and checks your form after each set. The video stays on your device and isn’t recorded or sent anywhere.</p>
     ${r.camErr?`<p class="sm" style="color:var(--ac)">${esc(r.camErr)}</p>`:''}
     <div class="row exrow"><button class="btn" data-act="excamyes">Yes, use camera</button><button class="btn ghost" data-act="excamno">No thanks</button></div></div>`;
   if(r.phase==='ready')return `<div class="exlive${drop}${exCam?' hascam':''}">${vid}
@@ -590,12 +608,12 @@ function exLive(e,i,drop){
     <p class="dim sm exnote">${esc(e.name)} · ${sets} ${sets>1?'sets':'set'} · ${esc(e.reps)}</p></div>`;
   if(r.phase==='done'){const next=st.workout.exercises[i+1];
     return `<div class="exlive${drop}${exCam?' hascam':''}">${vid}<div id="exring" class="exring"></div>
-    <p class="exnote"><b>${sets} ${sets>1?'sets':'set'} of ${esc(e.name)} finished.</b></p>
+    <p class="exnote"><b>${sets} ${sets>1?'sets':'set'} of ${esc(e.name)} finished.</b></p>${exFbCard(r,e)}
     <div class="row exrow">${next?`<button class="btn" data-act="exnext">Next exercise</button>`:''}<button class="btn ghost" data-act="exend">Close</button></div></div>`}
   const label=r.phase==='count'?'Get ready':r.phase==='rest'?`Rest before set ${r.set} of ${sets}`:`Set ${r.set} of ${sets} · ${esc(e.reps)}`;
   const btn=r.phase==='work'?'<button class="btn" data-act="exset">Finished set</button>':r.phase==='rest'?'<button class="btn ghost" data-act="exskip">Skip rest</button>':'';
   return `<div class="exlive${drop}${exCam?' hascam':''}">${vid}<div id="exring" class="exring"></div>
-    <p class="exnote" aria-live="polite">${label}${r.phase==='work'&&e.cue?`<br><span class="dim sm">${esc(e.cue)}</span>`:''}</p>
+    <p class="exnote" aria-live="polite">${label}${r.phase==='work'&&e.cue?`<br><span class="dim sm">${esc(e.cue)}</span>`:''}</p>${r.phase==='rest'?exFbCard(r,e):''}
     <div class="row exrow">${btn}<button class="btn ghost" data-act="exend">End</button></div></div>`;
 }
 function exPanel(e,i){
@@ -630,7 +648,7 @@ function exMount(){
 function exTick(){
   const r=exRun;if(!r||!exRing)return;
   if((r.phase==='count'||r.phase==='rest')&&Date.now()>=r.until){
-    if(r.phase==='count'){r.phase='work';r.t0=Date.now();navigator.vibrate&&navigator.vibrate(120)}else exNextSet();
+    if(r.phase==='count'){r.phase='work';r.t0=Date.now();exTrackBegin();navigator.vibrate&&navigator.vibrate(120)}else exNextSet();
     r.drop=false;render();return}
   const sp=exRingSpec();exRing.update({text:sp.text,spinDuration:sp.spinDuration,direction:sp.direction||'clockwise'});
   const t=$('#extime');if(t&&t.textContent!==sp.big)t.textContent=sp.big;
@@ -644,6 +662,7 @@ async function exCamOn(){
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
     if(exRun!==r){s.getTracks().forEach(t=>t.stop());return}
     exCam=s;r.phase='ready';r.camErr='';
+    if(window.PulsePose&&PulsePose.supported()){PulsePose.start(st.workout.exercises[r.i].name);clearInterval(exBadgeT);exBadgeT=setInterval(exBadge,300)}
   }catch(err){
     r.camErr=err&&err.name==='NotAllowedError'?'Camera access was blocked. You can allow it in your browser’s site settings, or start without it.':
       'The camera isn’t available here. You can start without it.';
@@ -651,10 +670,49 @@ async function exCamOn(){
   r.drop=r.phase==='ready';render();r.drop=false;
 }
 function exNextSet(){
-  const r=exRun;if(!r)return;r.phase='work';r.t0=Date.now();r.buzzed=false;navigator.vibrate&&navigator.vibrate(200);
+  const r=exRun;if(!r)return;r.phase='work';r.t0=Date.now();r.buzzed=false;exTrackBegin();navigator.vibrate&&navigator.vibrate(200);
+}
+/* motion tracking (pose-coach.js): live badge while the set runs, a scored card after it */
+const tracking=()=>!!(exCam&&window.PulsePose&&PulsePose.supported());
+function exTrackBegin(){if(tracking())PulsePose.begin()}
+function exBadge(){
+  const b=$('#extrack');if(!b)return;
+  if(!tracking()){b.textContent='';return}
+  const L=PulsePose.live(),r=exRun,work=r&&r.phase==='work';
+  let cls='',html='';
+  if(L.status==='loading')html='<i></i>Loading motion tracking…';
+  else if(L.status==='error')html='<i></i>Motion tracking unavailable';
+  else if(L.status==='nobody'){cls='warn';html='<i></i>Step back so I can see you'}
+  else if(L.status==='partial'){cls='warn';html='<i></i>Get your whole body in the frame'}
+  else{cls='on';html=work&&!L.hold?`<i></i>Tracking · <b>${L.reps}</b> ${L.reps===1?'rep':'reps'}`:'<i></i>Tracking you'}
+  if(b.innerHTML!==html){b.innerHTML=html;b.className='extrack '+cls}
+}
+function exTrackEnd(r,e){
+  if(!tracking())return;
+  const fb=PulsePose.end({target:String(e.reps||'')});fb.set=r.set;r.fb=fb;
+  (r.hist=r.hist||[]).push(fb);
+  if(!fb.none){
+    const reps=r.hist.filter(h=>!h.none).map(h=>h.kind==='hold'?h.holdPct+'% steady':h.reps+' reps');
+    e.fb=`Camera: ${reps.join(', ')}${fb.score!=null?` · form ${fb.score}/100`:''}. ${fb.tips[0]||fb.good[0]||''}`.trim();save();
+    fb.ai='';fb.aiWait=true;
+    const others=r.hist.length>1?` Earlier sets: ${r.hist.slice(0,-1).map(h=>h.summary||'not tracked').join(' | ')}.`:'';
+    ask(`You are Pulse, a friendly fitness coach. The phone camera tracked set ${r.set} of ${e.name} (target ${e.reps}). Measured: ${fb.summary}. Form score ${fb.score}/100.${others} User level: ${st.level||'unknown'}. In at most 2 short sentences (under 40 words), give specific encouragement and the one thing to focus on next set. Use only these numbers, no markdown.`)
+      .then(x=>{fb.ai=String(x.text||'').trim()}).catch(()=>{fb.ai=''}).finally(()=>{fb.aiWait=false;const el=$('#exai');
+        if(el){if(fb.ai){el.textContent='Coach: '+fb.ai;el.classList.remove('wait')}else el.remove()}});
+  }
+}
+function exFbCard(r,e){
+  const f=r.fb;if(!f)return'';
+  if(f.none)return`<div class="exfb"><ul><li class="fix">${esc(f.tips[0])}</li></ul></div>`;
+  const head=f.kind==='hold'?`Set ${f.set}: held ${Math.round(f.secs)} s`:`Set ${f.set}: ${f.reps} ${f.reps===1?'rep':'reps'}`;
+  const sub=f.kind==='hold'?`steady ${f.holdPct}% of the time`:`target ${esc(e.reps)}${f.avgRep?` · ${f.avgRep} s a rep`:''}`;
+  const items=[...f.good.slice(0,f.tips.length?1:2).map(t=>`<li class="ok">${esc(t)}</li>`),...f.tips.slice(0,3).map(t=>`<li class="fix">${esc(t)}</li>`)].join('');
+  const ai=f.aiWait?'<p class="exai wait" id="exai">Coach is reviewing your set…</p>':f.ai?`<p class="exai" id="exai">Coach: ${esc(f.ai)}</p>`:'';
+  return`<div class="exfb" role="group" aria-label="Feedback on your set"><div class="exfb-h">${f.score!=null?`<span class="exscore" style="--s:${f.score}" title="Form score out of 100">${f.score}</span>`:''}<div><b>${head}</b><span class="dim sm">${sub}</span></div></div>${items?`<ul>${items}</ul>`:''}${ai}</div>`;
 }
 function exFinishSet(){
   const r=exRun;if(!r)return;const e=st.workout.exercises[r.i],sets=Math.max(1,Number(e.sets)||1);
+  exTrackEnd(r,e);
   if(r.set>=sets){r.phase='done';render();return}
   r.set++;r.phase='rest';r.until=Date.now()+restSecs(e.rest)*1000;render();
 }
@@ -1361,6 +1419,7 @@ Promise.race([loadLibs(),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then
 </script>
 <link rel="stylesheet" href="/circular-text.css">
 <script src="/circular-text.js" defer></script>
+<script src="/pose-coach.js" defer></script>
 <script src="/tutorial-moves.js" defer></script>
 <script src="/tutorial.js" defer></script>
 </body>
