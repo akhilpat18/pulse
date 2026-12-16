@@ -39,7 +39,7 @@ const STAND={hx:-.02,hy:.98,t:90};
 const squatSteps=['Feet shoulder-width apart, toes turned out a little.','Push your hips back and bend your knees, chest up.','Sink until your thighs are parallel to the floor.','Drive through your heels to stand up tall.'];
 const squatSeq=[['up',0,1,'Lower down'],['down',2,2,'Hold at the bottom'],['down',.5,3,'Drive up'],['up',1.1,0,'Stand tall'],['up',.7,0,'Stand tall']];
 const M={};
-M.squat=mv({name:'Squat',muscles:'Quads, glutes, core',tempo:'2s down · 1s up',work:['L'],depth:true,
+M.squat=mv({palm:'down',name:'Squat',muscles:'Quads, glutes, core',tempo:'2s down · 1s up',work:['L'],depth:true,
   steps:squatSteps,tip:'Keep your knees in line with your toes, and your heels on the floor the whole time.',
   base:{ax:.02,bx:-.04},poses:{up:{...STAND,u:-95,f:-88},down:{hx:-.25,hy:.55,t:55,u:0,f:4}},seq:squatSeq});
 M.goblet=mv({name:'Goblet squat',muscles:'Quads, glutes, core',tempo:'2s down · 1s up',work:['L','K'],props:['gob'],depth:true,
@@ -50,11 +50,11 @@ M.dbsquat=mv({name:'Dumbbell squat',muscles:'Quads, glutes',tempo:'2s down · 1s
   steps:['Hold a dumbbell in each hand at your sides.','Push your hips back and bend your knees, chest up.','Sink until your thighs are parallel to the floor.','Drive through your heels to stand up tall.'],
   tip:'Let your arms hang straight and keep your heels down.',
   poses:{up:{...STAND,u:-90,f:-90},down:{hx:-.24,hy:.56,t:62,u:-90,f:-90}},seq:squatSeq});
-M.backsquat=mv({name:'Barbell back squat',muscles:'Quads, glutes, lower back',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],depth:true,
+M.backsquat=mv({palm:'chest',name:'Barbell back squat',muscles:'Quads, glutes, lower back',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],depth:true,
   steps:['Bar across your upper back, hands just outside your shoulders.','Brace your core, push your hips back and bend your knees.','Sink until your thighs are parallel to the floor.','Drive up through your heels, chest up.'],
   tip:'Keep the bar over the middle of your feet the whole way.',arms:'tgt',elbow:[-1,-1],
   poses:{up:{...STAND,wx:-.1,wy:1.56},down:{hx:-.26,hy:.56,t:52,wx:.07,wy:1.0}},seq:squatSeq});
-M.frontsquat=mv({name:'Front squat',muscles:'Quads, glutes, core',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],depth:true,
+M.frontsquat=mv({palm:'up',name:'Front squat',muscles:'Quads, glutes, core',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],depth:true,
   steps:['Bar resting on the front of your shoulders, elbows high.','Brace and sit straight down between your heels.','Sink until your thighs are parallel to the floor.','Drive up, keeping your elbows high.'],
   tip:'Keep your torso tall so the bar doesn’t roll forward.',arms:'tgt',elbow:[1,.4],
   poses:{up:{...STAND,wx:.1,wy:1.53},down:{hx:-.2,hy:.56,t:70,wx:.3,wy:1.06}},seq:squatSeq});
@@ -67,7 +67,7 @@ M.jumpsquat=mv({name:'Jump squat',muscles:'Quads, glutes, calves',tempo:'Fast an
   tip:'Land on the balls of your feet with soft knees.',
   poses:{up:{...STAND,u:-95,f:-88},down:{hx:-.24,hy:.58,t:55,u:-130,f:-120},air:{...STAND,jump:.2,fA:-60,fB:-60,u:60,f:70}},
   seq:[['up',0,1,'Squat down'],['down',.9,2,'Jump'],['air',.3,3,'Land softly'],['up',.35,0,'Reset'],['up',.6,0,'Reset']]});
-M.wallsit=mv({name:'Wall sit',muscles:'Quads, glutes',tempo:'Hold',work:['L'],boxes:[{c:[-.5,.85,0],s:[.08,1.7,1.3]}],
+M.wallsit=mv({palm:'down',name:'Wall sit',muscles:'Quads, glutes',tempo:'Hold',work:['L'],boxes:[{c:[-.5,.85,0],s:[.08,1.7,1.3]}],
   steps:['Back flat against a wall, feet out in front of you.','Slide down until your knees are bent at 90 degrees.','Hold, breathing steadily.','Push through your heels to slide back up when done.'],
   tip:'Keep your knees over your ankles, not past your toes.',kneeA:[1,1],
   poses:{a:{hx:-.32,hy:.53,t:90,ax:.16,bx:.12,u:-40,f:-10,hd:0},b:{hx:-.32,hy:.525,t:90,ax:.16,bx:.12,u:-40,f:-10,hd:-3}},
@@ -131,34 +131,34 @@ M.legcurl=mv({name:'Leg curl',muscles:'Hamstrings',tempo:'1s up · 2s down',work
 /* ---------------- hinges and bridges ---------------- */
 const bridgeSteps=['Lie on your back, knees bent, feet flat on the floor.','Squeeze your glutes and lift your hips.','Hold a straight line from knees to shoulders.','Lower slowly with control.'];
 const bridgeSeq=[['d',0,1,'Lift'],['u',1.3,2,'Squeeze at the top'],['u',1.2,3,'Lower slowly'],['d',1.3,0,'Rest'],['d',.6,0,'Rest']];
-M.bridge=mv({name:'Glute bridge',muscles:'Glutes, hamstrings, lower back',tempo:'1s up · 1s squeeze · 1s down',work:['L','K'],kneeA:[0,1],sh:true,
+M.bridge=mv({palm:'flat',name:'Glute bridge',muscles:'Glutes, hamstrings, lower back',tempo:'1s up · 1s squeeze · 1s down',work:['L','K'],kneeA:[0,1],sh:true,
   steps:bridgeSteps,tip:'Push through your heels and don’t arch your lower back at the top.',
   base:{ax:.3,ay:.08,bx:.26,by:.08,sx:-.62,sy:.1,el:2,az:8},arms:'rel',
   poses:{d:{hx:-.08,hy:.12,hd:-2},u:{hx:-.12,hy:.42,hd:-32}},seq:bridgeSeq});
-M.slbridge=mv({name:'Single-leg glute bridge',muscles:'Glutes, hamstrings',tempo:'1s up · 1s squeeze · 1s down',work:['L','K'],kneeA:[0,1],sh:true,arms:'rel',
+M.slbridge=mv({palm:'flat',name:'Single-leg glute bridge',muscles:'Glutes, hamstrings',tempo:'1s up · 1s squeeze · 1s down',work:['L','K'],kneeA:[0,1],sh:true,arms:'rel',
   steps:['Lie on your back, one foot flat, the other leg straight up off the floor.','Push through the planted heel to lift your hips.','Hold, hips level.','Lower slowly.'],
   tip:'Keep your hips level; don’t let one side drop.',
   base:{ax:.3,ay:.08,sx:-.62,sy:.1,el:2,az:8},poses:{d:{hx:-.08,hy:.12,hd:-2,bx:.6,by:.5,fB:30},u:{hx:-.12,hy:.42,hd:-32,bx:.56,by:.8,fB:30}},seq:bridgeSeq});
-M.hipthrust=mv({name:'Hip thrust',muscles:'Glutes, hamstrings',tempo:'1s up · 1s squeeze · 2s down',work:['L'],kneeA:[0,1],sh:true,props:['bar'],arms:'tgt',elbow:[0,1],
+M.hipthrust=mv({palm:'down',name:'Hip thrust',muscles:'Glutes, hamstrings',tempo:'1s up · 1s squeeze · 2s down',work:['L'],kneeA:[0,1],sh:true,props:['bar'],arms:'tgt',elbow:[0,1],
   boxes:[{c:[-.82,.21,0],s:[.4,.42,1.1]}],
   steps:['Upper back on a bench, bar across your hips, feet flat.','Drive your hips up by squeezing your glutes.','Pause with your body flat from shoulders to knees.','Lower your hips slowly.'],
   tip:'Tuck your chin and look forward, not up at the ceiling.',
   base:{ax:.3,ay:.08,bx:.26,by:.08,sx:-.62,sy:.47},poses:{d:{hx:-.24,hy:.2,hd:30,wx:-.2,wy:.36},u:{hx:-.12,hy:.5,hd:8,wx:-.1,wy:.64}},seq:bridgeSeq});
 const hingeSeq=[['up',0,1,'Hinge down'],['down',1.8,2,'Feel the stretch'],['down',.4,3,'Drive up'],['up',1.1,0,'Stand tall'],['up',.5,0,'Stand tall']];
-M.rdl=mv({name:'Romanian deadlift',muscles:'Hamstrings, glutes, lower back',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],
+M.rdl=mv({palm:'rear',name:'Romanian deadlift',muscles:'Hamstrings, glutes, lower back',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],
   steps:['Stand tall holding the weight in front of your thighs.','Push your hips back, sliding the weight down your legs.','Stop when you feel a stretch in your hamstrings.','Drive your hips forward to stand up.'],
   tip:'Keep your back flat and the weight close to your legs.',
   poses:{up:{...STAND,u:-90,f:-90},down:{hx:-.22,hy:.92,t:30,u:-90,f:-90}},seq:hingeSeq});
-M.deadlift=mv({name:'Deadlift',muscles:'Glutes, hamstrings, back',tempo:'1s up · 2s down',work:['L','K'],props:['bar'],
+M.deadlift=mv({palm:'rear',name:'Deadlift',muscles:'Glutes, hamstrings, back',tempo:'1s up · 2s down',work:['L','K'],props:['bar'],
   steps:['Feet hip-width apart, bar over the middle of your feet.','Hinge and bend your knees to grip the bar, back flat.','Push the floor away and stand up tall.','Lower the bar along your legs to the floor.'],
   tip:'Brace your core and keep the bar touching your legs.',
   poses:{down:{hx:-.3,hy:.55,t:28,u:-90,f:-90},up:{...STAND,u:-90,f:-90}},
   seq:[['down',0,2,'Lift'],['up',1.2,3,'Stand tall'],['up',.5,3,'Lower'],['down',1.8,1,'Reset'],['down',.6,2,'Reset']]});
-M.goodmorning=mv({name:'Good morning',muscles:'Hamstrings, lower back',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],arms:'tgt',elbow:[-1,-1],
+M.goodmorning=mv({palm:'chest',name:'Good morning',muscles:'Hamstrings, lower back',tempo:'2s down · 1s up',work:['L','K'],props:['bar'],arms:'tgt',elbow:[-1,-1],
   steps:['Bar across your upper back, feet hip-width apart.','Push your hips back and lean forward with a flat back.','Stop when your chest is nearly level with the floor.','Squeeze your glutes to stand up.'],
   tip:'Keep a soft bend in your knees and your back flat.',
   poses:{up:{...STAND,wx:-.1,wy:1.56},down:{hx:-.2,hy:.92,t:20,wx:.3,wy:1.21}},seq:hingeSeq});
-M.kbswing=mv({name:'Kettlebell swing',muscles:'Glutes, hamstrings, core',tempo:'Fast, powerful',work:['L','K'],props:['kb'],
+M.kbswing=mv({palm:'rear',name:'Kettlebell swing',muscles:'Glutes, hamstrings, core',tempo:'Fast, powerful',work:['L','K'],props:['kb'],
   steps:['Feet wider than hips, kettlebell held in both hands.','Hinge and swing the bell back between your legs.','Snap your hips forward to swing it to chest height.','Let it fall back and hinge into the next rep.'],
   tip:'The power comes from your hips, not your arms.',
   poses:{back:{hx:-.24,hy:.86,t:32,u:-115,f:-118,lw:.06},up:{...STAND,u:-2,f:0,lw:.06}},
@@ -174,50 +174,50 @@ M.kneepush=mv({name:'Knee push-up',muscles:'Chest, triceps, shoulders',tempo:'2s
   steps:['Knees on the floor, hands under your shoulders.','Lower your chest with your body straight from knees to head.','Stop just above the floor.','Press back up.'],
   tip:'Keep your hips in line; don’t bend at the waist.',
   base:{ax:-.78,ay:.4,bx:-.8,by:.38,fA:150,fB:150,wx:.47,wy:.02},poses:{top:{hx:-.03,hy:.31,t:27},bot:{hx:-.05,hy:.13,t:7.6}},seq:pushSeq});
-M.inclinepush=mv({name:'Incline push-up',muscles:'Chest, triceps, shoulders',tempo:'2s down · 1s up',work:['C','A'],arms:'tgt',elbow:[-1,.7],
+M.inclinepush=mv({palm:'flat',name:'Incline push-up',muscles:'Chest, triceps, shoulders',tempo:'2s down · 1s up',work:['C','A'],arms:'tgt',elbow:[-1,.7],
   boxes:[{c:[.6,.21,0],s:[.4,.42,1.0]}],
   steps:['Hands on a bench or wall, body straight.','Lower your chest to the edge.','Pause just above it.','Press back up.'],
   tip:'The higher your hands, the easier it is.',
   base:{ax:-.62,ay:.08,bx:-.64,by:.08,fA:-50,fB:-50,wx:.56,wy:.45},poses:{top:{hx:.115,hy:.678,t:39},bot:{hx:.11,hy:.39,t:24.7}},seq:pushSeq});
-M.pikepush=mv({name:'Pike push-up',yaw:.3,muscles:'Shoulders, triceps',tempo:'2s down · 1s up',work:['A'],arms:'tgt',elbow:[-1,.3],
+M.pikepush=mv({palm:'flat',name:'Pike push-up',yaw:.3,muscles:'Shoulders, triceps',tempo:'2s down · 1s up',work:['A'],arms:'tgt',elbow:[-1,.3],
   steps:['Hands and feet on the floor, hips high in an upside-down V.','Bend your elbows to lower the top of your head toward the floor.','Stop just above the floor.','Press back up.'],
   tip:'Keep your hips high so your shoulders do the work.',
   base:{ax:-.55,ay:.08,bx:-.57,by:.08,fA:-30,fB:-30,wx:.42,wy:.02},poses:{top:{hx:-.12,hy:.95,t:-50,hd:0},bot:{hx:-.08,hy:.74,t:-48,hd:0}},seq:pushSeq});
 const benchBox=[{c:[-.2,.21,0],s:[1.3,.42,.36]}];
 const pressSeq=[['top',0,1,'Lower'],['bot',1.8,2,'Touch'],['bot',.3,3,'Press'],['top',.9,0,'Lock out'],['top',.5,0,'Lock out']];
-M.bench=mv({name:'Bench press',muscles:'Chest, triceps, shoulders',tempo:'2s down · 1s up',work:['C','A'],props:['bar'],arms:'tgt',elbow:[.3,-1],kneeA:[0,1],boxes:benchBox,
+M.bench=mv({palm:'feet',name:'Bench press',muscles:'Chest, triceps, shoulders',tempo:'2s down · 1s up',work:['C','A'],props:['bar'],arms:'tgt',elbow:[.3,-1],kneeA:[0,1],boxes:benchBox,
   steps:['Lie on the bench, eyes under the bar, feet flat.','Lower the bar to the middle of your chest.','Touch lightly, elbows at about 45°.','Press the bar back up over your shoulders.'],
   tip:'Keep your shoulder blades squeezed together and your feet planted.',
   base:{hx:.14,hy:.52,t:180,ax:.58,ay:.08,bx:.56,by:.08,fA:-18,fB:-18},poses:{top:{wx:-.38,wy:1.08},bot:{wx:-.33,wy:.68}},seq:pressSeq});
-M.dbbench=mv({name:'Dumbbell bench press',muscles:'Chest, triceps, shoulders',tempo:'2s down · 1s up',work:['C','A'],props:['db'],arms:'rel',kneeA:[0,1],boxes:benchBox,
+M.dbbench=mv({palm:'feet',name:'Dumbbell bench press',muscles:'Chest, triceps, shoulders',tempo:'2s down · 1s up',work:['C','A'],props:['db'],arms:'rel',kneeA:[0,1],boxes:benchBox,
   steps:['Lie on the bench, a dumbbell in each hand over your chest.','Lower the weights to the sides of your chest.','Elbows about 45° from your body.','Press them back up until your arms are straight.'],
   tip:'Lower under control; don’t let the weights drift toward your face.',
   base:{hx:.14,hy:.52,t:180,ax:.58,ay:.08,bx:.56,by:.08},poses:{top:{el:90,az:8,fel:90,faz:8},bot:{el:85,az:80,fel:90,faz:0}},seq:pressSeq});
-M.fly=mv({name:'Dumbbell chest fly',muscles:'Chest, front shoulders',tempo:'2s down · 1s up',work:['C'],props:['db'],arms:'rel',kneeA:[0,1],boxes:benchBox,
+M.fly=mv({palm:'in',name:'Dumbbell chest fly',muscles:'Chest, front shoulders',tempo:'2s down · 1s up',work:['C'],props:['db'],arms:'rel',kneeA:[0,1],boxes:benchBox,
   steps:['Lie on the bench, dumbbells above your chest, palms facing.','Open your arms wide in an arc, elbows slightly bent.','Stop when you feel a stretch across your chest.','Squeeze your chest to bring them back together.'],
   tip:'Keep the same slight bend in your elbows the whole time.',
   base:{hx:.14,hy:.52,t:180,ax:.58,ay:.08,bx:.56,by:.08},poses:{top:{el:90,az:8,fel:90,faz:4},bot:{el:90,az:78,fel:90,faz:62}},seq:pressSeq});
-M.ohp=mv({name:'Overhead press',muscles:'Shoulders, triceps',tempo:'1s up · 2s down',work:['A','K'],props:['bar'],
+M.ohp=mv({palm:'chest',name:'Overhead press',muscles:'Shoulders, triceps',tempo:'1s up · 2s down',work:['A','K'],props:['bar'],
   steps:['Bar at your collarbones, hands just outside your shoulders.','Brace your core and squeeze your glutes.','Press the bar straight up overhead.','Lower it back to your collarbones.'],
   tip:'Move your head back slightly to let the bar pass, then push it through.',
   poses:{d:{...STAND,u:-62,f:85},u:{...STAND,u:86,f:89}},
   seq:[['d',0,1,'Brace'],['d',.4,2,'Press'],['u',1,3,'Lower'],['d',1.8,0,'Reset'],['d',.3,0,'Reset']]});
-M.dbpress=mv({name:'Dumbbell shoulder press',muscles:'Shoulders, triceps',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',
+M.dbpress=mv({palm:'chest',name:'Dumbbell shoulder press',muscles:'Shoulders, triceps',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',
   steps:['Dumbbells at shoulder height, palms forward.','Brace your core.','Press the weights overhead until your arms are straight.','Lower them back to shoulder height.'],
   tip:'Don’t arch your lower back; keep your ribs down.',
   poses:{d:{...STAND,el:4,az:88,fel:178,faz:0},u:{...STAND,el:4,az:168,fel:178,faz:0}},
   seq:[['d',0,1,'Brace'],['d',.4,2,'Press'],['u',1,3,'Lower'],['d',1.8,0,'Reset'],['d',.3,0,'Reset']]});
-M.lateral=mv({name:'Lateral raise',muscles:'Side shoulders',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',
+M.lateral=mv({palm:'down',name:'Lateral raise',muscles:'Side shoulders',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',
   steps:['Stand tall, a dumbbell in each hand at your sides.','Raise your arms out to the sides, elbows slightly bent.','Stop at shoulder height.','Lower slowly.'],
   tip:'Lead with your elbows and don’t shrug your shoulders.',
   poses:{d:{...STAND,el:2,az:8,fel:8,faz:8},u:{...STAND,el:4,az:86,fel:14,faz:86}},
   seq:[['d',0,1,'Raise'],['u',1,2,'Hold'],['u',.3,3,'Lower slowly'],['d',1.8,0,'Reset'],['d',.4,0,'Reset']]});
-M.frontraise=mv({name:'Front raise',muscles:'Front shoulders',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',
+M.frontraise=mv({palm:'down',name:'Front raise',muscles:'Front shoulders',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',
   steps:['Stand tall, dumbbells in front of your thighs.','Raise your arms straight in front of you.','Stop at shoulder height.','Lower slowly.'],
   tip:'Keep your torso still; don’t swing the weights.',
   poses:{d:{...STAND,el:4,az:6},u:{...STAND,el:90,az:6}},
   seq:[['d',0,1,'Raise'],['u',1,2,'Hold'],['u',.3,3,'Lower slowly'],['d',1.8,0,'Reset'],['d',.4,0,'Reset']]});
-M.dips=mv({name:'Tricep dip',muscles:'Triceps, chest, shoulders',tempo:'2s down · 1s up',work:['A'],arms:'tgt',elbow:[-1,0],kneeA:[0,1],
+M.dips=mv({palm:'flat',name:'Tricep dip',muscles:'Triceps, chest, shoulders',tempo:'2s down · 1s up',work:['A'],arms:'tgt',elbow:[-1,0],kneeA:[0,1],
   boxes:[{c:[-.38,.21,0],s:[.4,.42,.9]}],
   steps:['Hands on the edge of a bench behind you, legs out in front.','Bend your elbows to lower your hips toward the floor.','Stop when your upper arms are level with the floor.','Press back up until your arms are straight.'],
   tip:'Keep your back close to the bench and your elbows pointing back.',
@@ -226,7 +226,7 @@ M.ohext=mv({name:'Overhead tricep extension',muscles:'Triceps',tempo:'2s down ·
   steps:['Hold one dumbbell overhead with both hands.','Bend your elbows to lower it behind your head.','Feel the stretch in the back of your arms.','Straighten your arms to lift it back up.'],
   tip:'Keep your elbows pointing forward, close to your head.',
   poses:{u:{...STAND,el:170,az:10,fel:172,faz:4},d:{...STAND,el:168,az:12,fel:330,faz:4}},seq:[['u',0,1,'Lower'],['d',1.6,2,'Stretch'],['d',.3,3,'Extend'],['u',.9,0,'Reset'],['u',.4,0,'Reset']]});
-M.skull=mv({name:'Skull crusher',muscles:'Triceps',tempo:'2s down · 1s up',work:['A'],props:['bar'],arms:'rel',kneeA:[0,1],boxes:benchBox,
+M.skull=mv({palm:'feet',name:'Skull crusher',muscles:'Triceps',tempo:'2s down · 1s up',work:['A'],props:['bar'],arms:'rel',kneeA:[0,1],boxes:benchBox,
   steps:['Lie on a bench holding the bar above your chest.','Bend only your elbows to lower the bar toward your forehead.','Stop just above your head.','Straighten your arms to lift it back up.'],
   tip:'Keep your upper arms still; only your forearms move.',
   base:{hx:.14,hy:.52,t:180,ax:.58,ay:.08,bx:.56,by:.08},poses:{top:{el:100,az:6,fel:100,faz:4},bot:{el:110,az:6,fel:205,faz:4}},seq:pressSeq});
@@ -239,23 +239,23 @@ M.pushdown=mv({name:'Tricep pushdown',muscles:'Triceps',tempo:'1s down · 2s up'
 
 /* ---------------- pull ---------------- */
 const rowSeq=[['d',0,1,'Row'],['u',.9,2,'Squeeze'],['u',.4,3,'Lower slowly'],['d',1.5,0,'Reset'],['d',.3,0,'Reset']];
-M.row=mv({name:'Bent-over row',muscles:'Upper back, lats, biceps',tempo:'1s up · 2s down',work:['K','A'],props:['bar'],arms:'tgt',elbow:[-1,1],
+M.row=mv({palm:'rear',name:'Bent-over row',muscles:'Upper back, lats, biceps',tempo:'1s up · 2s down',work:['K','A'],props:['bar'],arms:'tgt',elbow:[-1,1],
   steps:['Hinge forward with a flat back, weight hanging from straight arms.','Pull the weight toward your belly button.','Squeeze your shoulder blades together.','Lower slowly until your arms are straight.'],
   tip:'Keep your back flat and your neck in line with it.',
   base:{hx:-.2,hy:.9,t:30},poses:{d:{wx:.29,wy:.63},u:{wx:.04,wy:.95}},seq:rowSeq});
-M.dbrow=mv({name:'Single-arm dumbbell row',muscles:'Lats, upper back, biceps',tempo:'1s up · 2s down',work:['K','A'],props:['db1'],arms:'tgt',elbow:[-1,1],elbow2:[0,-1],
+M.dbrow=mv({palm2:'flat',name:'Single-arm dumbbell row',muscles:'Lats, upper back, biceps',tempo:'1s up · 2s down',work:['K','A'],props:['db1'],arms:'tgt',elbow:[-1,1],elbow2:[0,-1],
   boxes:[{c:[.38,.3,-.2],s:[.5,.6,.35]}],
   steps:['One hand on a bench, the dumbbell hanging from the other.','Pull the dumbbell up toward your hip.','Squeeze your back at the top.','Lower it slowly until your arm is straight.'],
   tip:'Pull with your elbow, not your hand, and don’t twist your torso.',
   base:{hx:-.2,hy:.9,t:25,wx2:.36,wy2:.64},poses:{d:{wx:.3,wy:.6},u:{wx:.02,wy:.95}},seq:rowSeq});
 const pullRod=[{c:[.06,2.25],l:1.3}];
-M.pullup=mv({name:'Pull-up',muscles:'Lats, upper back, biceps',tempo:'1s up · 2s down',work:['K','A'],rods:pullRod,arms:'tgt',elbow:[.3,-1],kneeA:[1,0],
+M.pullup=mv({palm:'chest',name:'Pull-up',muscles:'Lats, upper back, biceps',tempo:'1s up · 2s down',work:['K','A'],rods:pullRod,arms:'tgt',elbow:[.3,-1],kneeA:[1,0],
   steps:['Hang from the bar, hands a little wider than your shoulders.','Pull your chest up toward the bar.','Get your chin over the bar.','Lower yourself all the way down slowly.'],
   tip:'Start each rep by pulling your shoulder blades down.',
   base:{t:90,wx:.06,wy:2.22,aw:.2,fA:-50,fB:-50},poses:{d:{hx:-.02,hy:1.1,ax:-.15,ay:.26,bx:-.2,by:.28},u:{hx:-.03,hy:1.5,ax:-.17,ay:.64,bx:-.22,by:.66}},seq:rowSeq});
-M.chinup=({...M.pullup,name:'Chin-up',muscles:'Biceps, lats',tip:'Palms face you; keep your elbows close in.',steps:['Hang from the bar, palms facing you, hands shoulder-width.','Pull your chest up toward the bar.','Get your chin over the bar.','Lower yourself all the way down slowly.'],
+M.chinup=({...M.pullup,palm:'rear',name:'Chin-up',muscles:'Biceps, lats',tip:'Palms face you; keep your elbows close in.',steps:['Hang from the bar, palms facing you, hands shoulder-width.','Pull your chest up toward the bar.','Get your chin over the bar.','Lower yourself all the way down slowly.'],
   keys:M.pullup.keys.map(k=>[k[0],{...k[1],aw:0},k[2]])});
-M.latpull=mv({name:'Lat pulldown',muscles:'Lats, upper back, biceps',tempo:'1s down · 2s up',work:['K','A'],props:['lat'],anchor:[.15,2.3],arms:'tgt',elbow:[0,-1],kneeA:[1,1],
+M.latpull=mv({palm:'chest',name:'Lat pulldown',muscles:'Lats, upper back, biceps',tempo:'1s down · 2s up',work:['K','A'],props:['lat'],anchor:[.15,2.3],arms:'tgt',elbow:[0,-1],kneeA:[1,1],
   boxes:[{c:[-.08,.25,0],s:[.5,.5,.5]},{c:[.25,1.2,0],s:[.1,2.4,.1]}],
   steps:['Sit with your thighs under the pads, wide grip on the bar.','Pull the bar down to your upper chest.','Squeeze your shoulder blades down and back.','Let the bar rise slowly until your arms are straight.'],
   tip:'Lean back only slightly and keep your chest up.',
@@ -270,7 +270,7 @@ M.facepull=mv({name:'Face pull',muscles:'Rear shoulders, upper back',tempo:'1s i
   steps:['Rope at face height, arms straight in front of you.','Pull the rope toward your face, elbows high.','Pull the ends apart beside your ears.','Return slowly.'],
   tip:'Keep your elbows at shoulder height or higher.',
   poses:{d:{...STAND,wx:.5,wy:1.5,aw:0},u:{...STAND,wx:.14,wy:1.62,aw:.22}},seq:rowSeq});
-M.pullapart=mv({name:'Band pull-apart',muscles:'Rear shoulders, upper back',tempo:'1s out · 2s in',work:['A','K'],props:['bandh'],arms:'rel',
+M.pullapart=mv({palm:'down',name:'Band pull-apart',muscles:'Rear shoulders, upper back',tempo:'1s out · 2s in',work:['A','K'],props:['bandh'],arms:'rel',
   steps:['Hold a band in front of you at shoulder height, arms straight.','Pull the band apart by moving your hands out to the sides.','Squeeze your shoulder blades together.','Return slowly.'],
   tip:'Keep your arms straight and your shoulders down.',
   poses:{d:{...STAND,el:88,az:8},u:{...STAND,el:88,az:80}},seq:rowSeq});
@@ -280,24 +280,24 @@ M.revfly=mv({name:'Reverse fly',muscles:'Rear shoulders, upper back',tempo:'1s u
   base:{hx:-.2,hy:.9,t:30},poses:{d:{el:62,az:6},u:{el:62,az:80}},seq:rowSeq});
 const curlSeq=[['d',0,1,'Curl'],['u',1,2,'Squeeze'],['u',.3,3,'Lower slowly'],['d',1.8,0,'Reset'],['d',.3,0,'Reset']];
 const curlSteps=['Stand tall, weights at your sides, palms forward.','Curl the weights up, elbows pinned to your sides.','Squeeze your biceps at the top.','Lower slowly until your arms are straight.'];
-M.curl=mv({name:'Bicep curl',muscles:'Biceps, forearms',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',steps:curlSteps,
+M.curl=mv({palm:'curl',name:'Bicep curl',muscles:'Biceps, forearms',tempo:'1s up · 2s down',work:['A'],props:['db'],arms:'rel',steps:curlSteps,
   tip:'Don’t swing; keep your elbows still.',poses:{d:{...STAND,el:2,az:7,fel:6},u:{...STAND,el:8,az:7,fel:150}},seq:curlSeq});
 M.bbcurl={...M.curl,name:'Barbell curl',props:['bar']};
 M.bandcurl={...M.curl,name:'Band curl',props:['bandf']};
 
 /* ---------------- core ---------------- */
-M.plank=mv({name:'Plank',muscles:'Core, shoulders',tempo:'Hold',work:['K'],arms:'tgt',elbow:[0,-1],
+M.plank=mv({palm:'flat',name:'Plank',muscles:'Core, shoulders',tempo:'Hold',work:['K'],arms:'tgt',elbow:[0,-1],
   steps:['Forearms on the floor, elbows under your shoulders.','Step your feet back so your body is in one straight line.','Brace your core and squeeze your glutes.','Hold, breathing steadily.'],
   tip:'Don’t let your hips sag or rise; look at the floor.',
   base:{t:11,ax:-1.15,ay:.08,bx:-1.17,by:.08,fA:-65,fB:-65,wx:.6,wy:.05},poses:{a:{hx:-.25,hy:.25},b:{hx:-.25,hy:.255}},
   seq:[['a',0,2,'Hold'],['b',1.5,3,'Breathe'],['a',1.5,2,'Hold']]});
 const supine={hx:-.05,hy:.12,t:180};
-M.crunch=mv({name:'Crunch',muscles:'Abs',tempo:'1s up · 2s down',work:['K'],arms:'rel',kneeA:[0,1],
+M.crunch=mv({palm:'down',name:'Crunch',muscles:'Abs',tempo:'1s up · 2s down',work:['K'],arms:'rel',kneeA:[0,1],
   steps:['Lie on your back, knees bent, feet flat.','Reach toward your knees as you curl your shoulders off the floor.','Squeeze your abs at the top.','Lower slowly.'],
   tip:'Curl up, don’t pull on your neck.',
   base:{ax:.45,ay:.08,bx:.43,by:.08,el:30,az:6},poses:{d:{...supine,hd:0},u:{...supine,t:152,hd:-10}},
   seq:[['d',0,1,'Curl up'],['u',1,2,'Squeeze'],['u',.4,3,'Lower slowly'],['d',1.6,0,'Reset'],['d',.3,0,'Reset']]});
-M.situp=mv({name:'Sit-up',muscles:'Abs, hip flexors',tempo:'1s up · 2s down',work:['K'],arms:'rel',kneeA:[0,1],
+M.situp=mv({palm:'down',name:'Sit-up',muscles:'Abs, hip flexors',tempo:'1s up · 2s down',work:['K'],arms:'rel',kneeA:[0,1],
   steps:['Lie on your back, knees bent, feet anchored.','Curl your whole torso up toward your knees.','Sit up tall.','Roll back down slowly.'],
   tip:'Exhale on the way up and control the way down.',
   base:{ax:.45,ay:.08,bx:.43,by:.08,el:35,az:6},poses:{d:{...supine},u:{...supine,t:100,hd:-6}},
@@ -312,12 +312,12 @@ M.bicycle=mv({name:'Bicycle crunch',muscles:'Obliques, abs',tempo:'Steady',work:
   tip:'Move slowly and twist through your shoulders.',
   base:{hx:-.05,hy:.12,t:160,hd:-6,el:150,az:70,fel:230,faz:60},poses:{a:{ax:.12,ay:.5,bx:.78,by:.32,hz:.12},b:{ax:.78,ay:.32,bx:.12,by:.5,hz:-.12}},
   seq:[['a',0,1,'Switch'],['a',.3,2,'Switch'],['b',.6,1,'Switch'],['b',.3,2,'Switch'],['a',.6,1,'Switch']]});
-M.legraise=mv({name:'Leg raise',muscles:'Lower abs, hip flexors',tempo:'1s up · 2s down',work:['K'],arms:'rel',kneeA:[0,1],
+M.legraise=mv({palm:'flat',name:'Leg raise',muscles:'Lower abs, hip flexors',tempo:'1s up · 2s down',work:['K'],arms:'rel',kneeA:[0,1],
   steps:['Lie on your back, legs straight, arms by your sides.','Lift your legs together until they point at the ceiling.','Pause at the top.','Lower slowly, stopping just above the floor.'],
   tip:'Press your lower back into the floor the whole time.',
   base:{...supine,el:2,az:8},poses:{d:{ax:.84,ay:.18,bx:.82,by:.18,fA:0,fB:0},u:{ax:.04,ay:1.0,bx:.02,by:1.0,fA:90,fB:90}},
   seq:[['d',0,1,'Lift'],['u',1.2,2,'Pause'],['u',.3,3,'Lower slowly'],['d',1.8,0,'Reset'],['d',.3,0,'Reset']]});
-M.flutter=mv({name:'Flutter kicks',muscles:'Lower abs, hip flexors',tempo:'Quick',work:['K'],arms:'rel',
+M.flutter=mv({palm:'flat',name:'Flutter kicks',muscles:'Lower abs, hip flexors',tempo:'Quick',work:['K'],arms:'rel',
   steps:['Lie on your back, legs straight and lifted a little.','Kick one leg up as the other goes down.','Keep the kicks small and quick.','Keep your lower back on the floor.'],
   tip:'Smaller kicks with a flat back beat big sloppy ones.',
   base:{...supine,el:2,az:8,fA:0,fB:0},poses:{a:{ax:.82,ay:.42,bx:.86,by:.22},b:{ax:.86,ay:.22,bx:.82,by:.42}},
@@ -333,7 +333,7 @@ M.burpee=mv({name:'Burpee',muscles:'Full body',tempo:'Steady',work:['L','C','K']
   poses:{st:{...STAND,wx:.02,wy:.97},sq:{hx:-.22,hy:.5,t:62,wx:.42,wy:.03},pl:{hx:-.072,hy:.394,t:17.3,ax:-.95,ay:.12,bx:-.97,by:.12,fA:-60,fB:-60,wx:.47,wy:.02},
     air:{...STAND,jump:.18,fA:-55,fB:-55,wx:.08,wy:2.25}},
   seq:[['st',0,0,'Squat'],['sq',.6,1,'Jump back'],['pl',.4,1,'Jump in'],['pl',.25,2,'Jump in'],['sq',.4,3,'Jump up'],['air',.4,3,'Land'],['st',.35,0,'Land'],['st',.4,0,'Land']]});
-M.jacks=mv({name:'Jumping jacks',muscles:'Full body, cardio',tempo:'Quick',work:['L','A'],arms:'rel',
+M.jacks=mv({palm:'down',name:'Jumping jacks',muscles:'Full body, cardio',tempo:'Quick',work:['L','A'],arms:'rel',
   steps:['Stand with your feet together, arms by your sides.','Jump your feet out wide as your arms swing overhead.','Jump back to the start.','Keep a steady rhythm.'],
   tip:'Stay light on the balls of your feet.',
   poses:{a:{...STAND,el:2,az:8,fA:-30,fB:-30,ax:-.01,bx:-.01},m:{...STAND,jump:.07,el:2,az:90,lw:.12,fA:-50,fB:-50,ax:-.01,bx:-.01},b:{...STAND,el:2,az:168,lw:.25,ax:-.01,bx:-.01}},
@@ -344,7 +344,7 @@ M.highknees=mv({name:'High knees',muscles:'Hip flexors, legs, cardio',tempo:'Qui
   poses:{a:{...STAND,ax:.2,ay:.5,bx:-.04,by:.1,fA:-40,u:-120,f:-70,u2:-40,f2:30},b:{...STAND,ax:.02,ay:.1,bx:.18,by:.5,fB:-40,u:-40,f:30,u2:-120,f2:-70}},
   seq:[['a',0,1,'Switch'],['b',.3,2,'Switch'],['a',.3,1,'Switch']]});
 const fours={hx:-.25,hy:.6,t:0,ax:-.7,ay:.1,bx:-.72,by:.1,fA:190,fB:190,wx:.31,wy:.04,el:90,az:4};
-M.birddog=mv({name:'Bird dog',muscles:'Core, lower back, glutes',tempo:'Slow',work:['K','L'],arms:'rel',arms2:'rel',kneeA:[0,-1],
+M.birddog=mv({palm:'down',name:'Bird dog',muscles:'Core, lower back, glutes',tempo:'Slow',work:['K','L'],arms:'rel',arms2:'rel',kneeA:[0,-1],
   steps:['On hands and knees, hands under shoulders, knees under hips.','Reach one arm forward and the opposite leg back.','Hold with your back flat.','Return and switch sides.'],
   tip:'Keep your hips square to the floor; don’t rotate.',
   poses:{a:{...fours},b:{...fours,ax:-1.16,ay:.64,fA:180,el2:178,az2:4}},
@@ -354,7 +354,7 @@ M.deadbug=mv({name:'Dead bug',muscles:'Deep core',tempo:'Slow',work:['K'],arms:'
   tip:'Press your lower back into the floor the whole time.',
   base:{...supine,el:90,az:5,fA:0,fB:0},poses:{a:{ax:.46,ay:.56,bx:.44,by:.56},b:{ax:.9,ay:.16,bx:.44,by:.56,el2:176}},
   seq:[['a',0,1,'Extend'],['b',1.2,2,'Hold'],['b',.4,3,'Return'],['a',1,0,'Reset'],['a',.3,0,'Reset']]});
-M.superman=mv({name:'Superman',muscles:'Lower back, glutes',tempo:'1s up · 2s hold · 1s down',work:['K','L'],arms:'rel',
+M.superman=mv({palm:'down',name:'Superman',muscles:'Lower back, glutes',tempo:'1s up · 2s hold · 1s down',work:['K','L'],arms:'rel',
   steps:['Lie face down, arms stretched out in front.','Lift your arms, chest and legs off the floor.','Hold, squeezing your glutes and back.','Lower slowly.'],
   tip:'Look at the floor to keep your neck long.',
   base:{hx:-.05,hy:.12,fA:180,fB:180},poses:{d:{t:0,ax:-.96,ay:.11,bx:-.98,by:.11,el:176,az:8},u:{t:12,ax:-.94,ay:.3,bx:-.96,by:.3,el:168,az:8,hd:6}},
@@ -376,17 +376,17 @@ M.catcow=mv({name:'Cat-cow',muscles:'Spine, core',tempo:'Slow, with your breath'
   tip:'Move one vertebra at a time with your breath.',
   poses:{f:{...fours},cow:{...fours,hy:.57,t:-4,hd:34},cat:{...fours,hy:.64,t:6,hd:-40}},
   seq:[['f',0,1,'Cow'],['cow',1.2,1,'Cat'],['f',1,2,'Cat'],['cat',1.2,2,'Cow'],['f',1,1,'Cow']]});
-M.child=mv({name:'Child’s pose',muscles:'Back, hips, shoulders',tempo:'Hold',work:['K'],arms:'rel',kneeA:[1,0],
+M.child=mv({palm:'flat',name:'Child’s pose',muscles:'Back, hips, shoulders',tempo:'Hold',work:['K'],arms:'rel',kneeA:[1,0],
   steps:['Kneel and sit back on your heels.','Fold forward, resting your chest on your thighs.','Stretch your arms out in front on the floor.','Breathe slowly and relax.'],
   tip:'Let your forehead rest on the floor if you can.',
   poses:{a:{...fours,el:178},b:{hx:-.5,hy:.3,t:-4,ax:-.62,ay:.08,bx:-.64,by:.08,fA:185,fB:185,el:178,az:6,hd:-10}},
   seq:[['a',0,0,'Sit back'],['b',1.6,1,'Rest'],['b',2,2,'Breathe'],['a',1.4,3,'Reset'],['a',.4,0,'Reset']]});
-M.dog=mv({name:'Downward dog',yaw:.3,muscles:'Hamstrings, calves, shoulders',tempo:'Hold',work:['L','A'],arms:'tgt',elbow:[-1,.3],
+M.dog=mv({palm:'flat',name:'Downward dog',yaw:.3,muscles:'Hamstrings, calves, shoulders',tempo:'Hold',work:['L','A'],arms:'tgt',elbow:[-1,.3],
   steps:['Start on hands and knees.','Lift your hips up and back into an upside-down V.','Press your heels toward the floor.','Hold and breathe.'],
   tip:'A slight bend in your knees is fine; keep your back long.',
   poses:{a:{...fours,wx:.42},b:{hx:-.12,hy:1.0,t:-55,ax:-.6,ay:.08,bx:-.62,by:.08,fA:-10,fB:-10,wx:.5,wy:.03}},
   seq:[['a',0,0,'Lift your hips'],['b',1.5,1,'Heels down'],['b',2,2,'Hold'],['a',1.3,3,'Reset'],['a',.4,0,'Reset']]});
-M.cobra=mv({name:'Cobra stretch',muscles:'Abs, hip flexors, spine',tempo:'Hold',work:['K'],arms:'tgt',elbow:[-1,.2],
+M.cobra=mv({palm:'flat',name:'Cobra stretch',muscles:'Abs, hip flexors, spine',tempo:'Hold',work:['K'],arms:'tgt',elbow:[-1,.2],
   steps:['Lie face down, hands under your shoulders.','Press your chest up, keeping your hips on the floor.','Hold, shoulders down away from your ears.','Lower slowly.'],
   tip:'Only go as high as feels comfortable for your lower back.',
   base:{hx:-.05,hy:.12,ax:-.96,ay:.1,bx:-.98,by:.1,fA:185,fB:185,wx:.38,wy:.04},poses:{d:{t:2},u:{t:32,hd:10}},
@@ -406,7 +406,7 @@ M.quadstretch=mv({name:'Standing quad stretch',muscles:'Quads, hip flexors',temp
   tip:'Hold onto a wall for balance if you need to.',
   poses:{a:{...STAND,ax:.02,ay:.08,bx:-.03,wx:.04,wy:.95,u2:-80,f2:-80},b:{...STAND,ax:-.26,ay:.78,fA:120,bx:-.03,wx:-.25,wy:.8,u2:-45,f2:-30}},
   seq:[['a',0,1,'Hold your ankle'],['b',1,2,'Hold'],['b',2.2,3,'Release'],['a',1,0,'Reset'],['a',.4,0,'Reset']]});
-M.circles=mv({name:'Arm circles',muscles:'Shoulders',tempo:'Steady',work:['A'],arms:'rel',
+M.circles=mv({palm:'down',name:'Arm circles',muscles:'Shoulders',tempo:'Steady',work:['A'],arms:'rel',
   steps:['Stand tall, arms out to the sides at shoulder height.','Draw small circles with your hands.','Gradually make the circles bigger.','Reverse direction halfway.'],
   tip:'Keep your arms straight and your shoulders relaxed.',
   poses:{a:{...STAND,el:15,az:88},b:{...STAND,el:0,az:102},c:{...STAND,el:-15,az:88},d:{...STAND,el:0,az:74}},

@@ -182,6 +182,9 @@ vec3 perturbA(vec3 sp,vec3 sn,vec2 d){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross
     const hip0=wp(b.Hips),leg0=wp(b.RightUpLeg),arm0=wp(b.RightArm);
     rig={root,b,rest:new Map(),hipUp:hip0.y-(wp(b.LeftUpLeg).y+leg0.y)/2,legW:Math.abs(leg0.z),armW:Math.abs(arm0.z)};
     root.traverse(o=>{if(o.isBone)rig.rest.set(o,o.quaternion.clone())});
+    // the model stands in the anatomical pose, palms forward (+x): keep each arm bone's front in its own frame
+    rig.front={};const FW=new T.Vector3(1,0,0);
+    for(const sd of ['Left','Right'])for(const n of ['Arm','ForeArm','Hand']){const q=b[sd+n].getWorldQuaternion(Q()).invert();rig.front[sd+n]=FW.clone().applyQuaternion(q)}
     load.remove();if(pending)draw(...pending);
   },x=>{if(x.total)load.textContent=`Loading the 3D figure… ${Math.round(x.loaded/x.total*100)}%`},
   ()=>{load.textContent='The 3D figure couldn’t load. Check your connection and reload.'});
@@ -250,9 +253,41 @@ vec3 perturbA(vec3 sp,vec3 sn,vec2 d){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross
     const Z=(p,sg,base)=>new T.Vector3(p.x,p.y,sg*(base+(p.z||0))+(p.w||0));
     const leg=(s,L,sg)=>{const w=rig.legW;aim(b[s+'UpLeg'],b[s+'Leg'],Z(L[1],sg,w));aim(b[s+'Leg'],b[s+'Foot'],Z(L[2],sg,w));aim(b[s+'Foot'],b[s+'ToeBase'],Z(L[3],sg,w))};
     leg('Right',f.legA,1);leg('Left',f.legB,-1);
-    const arm=(s,A,sg)=>{const w=rig.armW,E=Z(A[1],sg,w),W=Z(A[2],sg,w);aim(b[s+'Arm'],b[s+'ForeArm'],E);aim(b[s+'ForeArm'],b[s+'Hand'],W);
-      aim(b[s+'Hand'],b[s+'HandMiddle1'],W.clone().add(W.clone().sub(E)))};
-    arm('Right',f.armA,1);arm('Left',f.armB,-1);
+    // which way each palm faces: set per exercise (ex.palm / ex.palm2), else flat on the floor when the hand is down there, else facing in
+    const td2=new T.Vector3(f.sh.x-f.hip.x,f.sh.y-f.hip.y,0).normalize(),chest=new T.Vector3(td2.y,-td2.x,0);
+    const palmDir=(mode,sg,E,W,S)=>{
+      switch(mode){
+        case 'down':case 'flat':return new T.Vector3(0,-1,0);
+        case 'up':return new T.Vector3(0,1,0);
+        case 'chest':return chest.clone();
+        case 'rear':return chest.clone().negate();
+        case 'feet':return td2.clone().negate();
+        case 'head':return td2.clone();
+        case 'out':return new T.Vector3(0,0,sg);
+        case 'curl':{ // palm turned up toward the shoulder, as in a curl
+          const fa=W.clone().sub(E).normalize(),u=S.clone().sub(E);u.addScaledVector(fa,-u.dot(fa));return u.add(chest.clone().multiplyScalar(.12)).normalize()}
+        default:return new T.Vector3(0,0,-sg).add(chest.clone().multiplyScalar(.15)).normalize(); // 'in': toward the body's midline
+      }};
+    // roll a bone about its own length so that its local direction loc points as close to want as it can
+    const rollTo=(bone,child,loc,want,frac=1)=>{
+      bone.getWorldPosition(v1);child.getWorldPosition(v2);const ax=v2.sub(v1).normalize();
+      bone.getWorldQuaternion(q2);const a=loc.clone().applyQuaternion(q2),c=want.clone();
+      a.addScaledVector(ax,-a.dot(ax));c.addScaledVector(ax,-c.dot(ax));if(a.lengthSq()<1e-6||c.lengthSq()<1e-6)return;
+      a.normalize();c.normalize();let g=Math.acos(Math.min(1,Math.max(-1,a.dot(c))));if(a.clone().cross(c).dot(ax)<0)g=-g;
+      q1.setFromAxisAngle(ax,g*frac).multiply(q2);bone.parent.getWorldQuaternion(q3);bone.quaternion.copy(q3.invert().multiply(q1));bone.updateMatrixWorld(true)};
+    const arm=(s,A,sg,mode)=>{const w=rig.armW,E=Z(A[1],sg,w),W=Z(A[2],sg,w),fr=rig.front;
+      const S=b[s+'Arm'].getWorldPosition(V());
+      if(!mode)mode=W.y<.14?'flat':'in';
+      const P=palmDir(mode,sg,E,W,S),flat=mode==='flat'||(mode==='down'&&W.y<.14);
+      aim(b[s+'Arm'],b[s+'ForeArm'],E);
+      // upper arm: its front faces the way the forearm bends, or the palm when the elbow is straight
+      const fd=W.clone().sub(E).normalize(),ud=E.clone().sub(S).normalize(),bend=fd.clone().addScaledVector(ud,-fd.dot(ud));
+      rollTo(b[s+'Arm'],b[s+'ForeArm'],fr[s+'Arm'],bend.multiplyScalar(2).add(P.clone().multiplyScalar(.3)));
+      aim(b[s+'ForeArm'],b[s+'Hand'],W);
+      rollTo(b[s+'ForeArm'],b[s+'Hand'],fr[s+'ForeArm'],P,.6); // the forearm takes part of the turn, the wrist the rest
+      aim(b[s+'Hand'],b[s+'HandMiddle1'],flat?W.clone().add(new T.Vector3(.1,0,0)):W.clone().add(W.clone().sub(E)));
+      rollTo(b[s+'Hand'],b[s+'HandMiddle1'],fr[s+'Hand'],P)};
+    arm('Right',f.armA,1,ex.palm);arm('Left',f.armB,-1,ex.palm2||ex.palm);
     // working muscles glow gently with each rep: legs, chest, arms and shoulders, core and back
     const w=ex.work;hotU.value.set(w.includes('L')?1:0,w.includes('C')?1:0,w.includes('A')?1:0,w.includes('K')?1:0);
     glowU.value=.18+.1*Math.sin(performance.now()/300);
