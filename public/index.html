@@ -61,7 +61,25 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;st
 .exd .btn svg{width:18px;height:18px;flex:none}
 .exd .exs{flex:1;min-width:0}
 .exd .big{font-size:1.5rem}
-.exd.drop{animation:exdrop .28s cubic-bezier(.2,.8,.3,1)}
+.exd.drop,.exlive.drop{animation:exdrop .28s cubic-bezier(.2,.8,.3,1)}
+.exd .btn.on{box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 45%,transparent)}
+.exlive{scroll-margin:90px 0 120px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;margin-top:10px;padding:18px 14px;min-height:230px;border-radius:18px;background:color-mix(in srgb,var(--pan2) 55%,transparent);border:1px solid var(--line)}
+.exlive>*{position:relative;z-index:1}
+.exlive p{margin:0;max-width:36ch}
+.exlive .exvid{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55}
+.exlive.hascam::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(transparent 30%,color-mix(in srgb,var(--bg) 75%,transparent))}
+.exlive.hascam{min-height:380px}
+.exrow{justify-content:center;flex-wrap:wrap;gap:8px}.exrow .btn{min-width:130px}
+.excam-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}.excam-ic svg{width:24px;height:24px}
+.exready{font:800 clamp(1.5rem,6vw,2.2rem)/1.1 Unbounded,system-ui,sans-serif;color:#fff;background:var(--ac);border:0;border-radius:999px;padding:22px 34px;cursor:pointer;box-shadow:0 10px 30px color-mix(in srgb,var(--ac) 45%,transparent);animation:expulse 1.6s ease-in-out infinite}
+@keyframes expulse{50%{transform:scale(1.04)}}
+.exring{width:100%;display:flex;justify-content:center}
+.exct{color:var(--tx);font-family:Unbounded,system-ui,sans-serif}
+.exclock{display:flex;flex-direction:column;align-items:center;line-height:1}
+.exbig{font:800 clamp(2.4rem,9vw,3.4rem)/1 Unbounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.exsmall{margin-top:6px;font-size:.8rem;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+.exnote{font-size:.95rem}
+@media(prefers-reduced-motion:reduce){.exready{animation:none}.exlive.drop{animation:none}}
 @keyframes exdrop{from{opacity:0;transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.exd.drop{animation:none}.exh .chev{transition:none}}
 .tag{display:inline-block;font-size:.75rem;padding:3px 10px;border-radius:99px;background:var(--pan2)}
@@ -388,7 +406,7 @@ const IC={coach:'<path d="M4 5h16v11H9l-5 4z"/>',train:'<path d="M3 9v6M6 6v12M1
 const TABS=[['coach','Coach'],['habits','Plan'],['train','Train'],['fuel','Fuel']];
 let tab='coach';
 function nav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('')}
-function go(t){tab=t;past=null;nav();render();scrollTo(0,0);try{if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.from('#main>*',{opacity:0,y:14,duration:.4,stagger:.05,clearProps:'all'})}catch(e){}}
+function go(t){if(t!=='train'&&exRun)exStop();tab=t;past=null;nav();render();scrollTo(0,0);try{if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.from('#main>*',{opacity:0,y:14,duration:.4,stagger:.05,clearProps:'all'})}catch(e){}}
 const dayMeals=()=>st.meals[today()]||[];
 const sum=k=>dayMeals().reduce((a,m)=>a+(+m[k]||0),0);
 function streak(h){let n=0,o=h.d[dayKey(0)]?0:1;while(h.d[dayKey(o)]){n++;o++}return n}
@@ -417,6 +435,7 @@ function render(){
   const v={coach:vCoach,train:vTrain,fuel:vFuel,habits:vHabits}[tab]();
   $('#main').innerHTML=v;
   if(tab==='coach')scrollLog();
+  if(tab==='train')exMount();
 }
 function scrollLog(){const l=$('#log');if(l&&st.chat.length)l.lastElementChild.scrollIntoView({block:'end'})}
 
@@ -549,28 +568,95 @@ let rtI;
 /* exercise panel: which exercise is open, and the set-by-set run (not saved) */
 let exOpen=-1,exRun=null,exRunT,exDrop=false;
 const restSecs=r=>{const n=parseFloat(String(r||'').replace(/^[^\d]*/,''));return n>0?Math.round(/min/i.test(r)?n*60:n):60};
-function exStop(){clearInterval(exRunT);exRun=null}
+/* Start exercise: a second panel drops below with camera permission, Ready To Start!,
+   a 3-2-1 countdown and the set timer, drawn as a spinning ring of text (CircularText) */
+let exCam=null,exRing=null,exAngle=0;
+function exCamStop(){if(exCam){exCam.getTracks().forEach(t=>t.stop());exCam=null}}
+function exStop(){clearInterval(exRunT);exRun=null;exCamStop();if(exRing){exRing.destroy();exRing=null}}
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// "30 seconds", "45s", "1 min" (and no reps) time a hold; anything else counts up
+const holdSecs=r=>{r=String(r||'');if(/rep/i.test(r))return 0;const m=r.match(/(\d+(?:\.\d+)?)\s*(s|sec|secs|second|seconds|min|mins|minute|minutes)\b/i);return m?Math.round(+m[1]*(/^m/i.test(m[2])?60:1)):0};
+function exLive(e,i,drop){
+  const r=exRun,sets=Math.max(1,Number(e.sets)||1);
+  const vid=exCam?'<video id="exvid" class="exvid" autoplay playsinline muted aria-hidden="true"></video>':'';
+  if(r.phase==='cam')return `<div class="exlive${drop}" role="group" aria-label="Camera">
+    <div class="excam-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg></div>
+    <b>Use your camera while you train?</b>
+    <p class="dim sm">Pulse shows you a live mirror so you can watch your form. The video stays on your device and isn’t recorded or sent anywhere.</p>
+    ${r.camErr?`<p class="sm" style="color:var(--ac)">${esc(r.camErr)}</p>`:''}
+    <div class="row exrow"><button class="btn" data-act="excamyes">Yes, use camera</button><button class="btn ghost" data-act="excamno">No thanks</button></div></div>`;
+  if(r.phase==='ready')return `<div class="exlive${drop}${exCam?' hascam':''}">${vid}
+    <button class="exready" data-act="exgo">Ready To Start!</button>
+    <p class="dim sm exnote">${esc(e.name)} · ${sets} ${sets>1?'sets':'set'} · ${esc(e.reps)}</p></div>`;
+  if(r.phase==='done'){const next=st.workout.exercises[i+1];
+    return `<div class="exlive${drop}${exCam?' hascam':''}">${vid}<div id="exring" class="exring"></div>
+    <p class="exnote"><b>${sets} ${sets>1?'sets':'set'} of ${esc(e.name)} finished.</b></p>
+    <div class="row exrow">${next?`<button class="btn" data-act="exnext">Next exercise</button>`:''}<button class="btn ghost" data-act="exend">Close</button></div></div>`}
+  const label=r.phase==='count'?'Get ready':r.phase==='rest'?`Rest before set ${r.set} of ${sets}`:`Set ${r.set} of ${sets} · ${esc(e.reps)}`;
+  const btn=r.phase==='work'?'<button class="btn" data-act="exset">Finished set</button>':r.phase==='rest'?'<button class="btn ghost" data-act="exskip">Skip rest</button>':'';
+  return `<div class="exlive${drop}${exCam?' hascam':''}">${vid}<div id="exring" class="exring"></div>
+    <p class="exnote" aria-live="polite">${label}${r.phase==='work'&&e.cue?`<br><span class="dim sm">${esc(e.cue)}</span>`:''}</p>
+    <div class="row exrow">${btn}<button class="btn ghost" data-act="exend">End</button></div></div>`;
+}
 function exPanel(e,i){
   const drop=exDrop?' drop':'';
   const tut=`https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+' exercise proper form tutorial')}`;
   const has3d=window.PulseTutorial&&PulseTutorial.match(e.name);
   const watch=has3d?`<button class="btn ghost" data-act="extut" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch tutorial</button>`:`<a class="btn ghost" href="${tut}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch tutorial</a>`;
-  if(!exRun||exRun.i!==i)return `<div class="exd${drop}">${watch}<button class="btn" data-act="exstart" data-i="${i}">Start exercise</button></div>`;
-  const sets=Math.max(1,Number(e.sets)||1),r=exRun;
-  if(r.phase==='work')return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Set ${r.set} of ${sets}</b><div class="dim sm">${esc(e.reps)}${e.cue?' · '+esc(e.cue):''}</div></div><button class="btn" data-act="exset">Finished set</button></div>`;
-  if(r.phase==='rest')return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Rest</b> <span class="dim sm">before set ${r.set} of ${sets}</span><div class="big" id="exrest">${r.left}s</div></div><button class="btn ghost" data-act="exskip">Skip rest</button></div>`;
-  const next=st.workout.exercises[i+1];
-  return `<div class="exd${drop}" aria-live="polite"><div class="exs"><b>Done, nice work!</b><div class="dim sm">${sets} ${sets>1?'sets':'set'} of ${esc(e.name)} finished.</div></div>${next?`<button class="btn" data-act="exnext">Next exercise</button>`:''}</div>`;
+  const live=exRun&&exRun.i===i;
+  return `<div class="exd${drop}">${watch}<button class="btn${live?' on':''}" data-act="exstart" data-i="${i}" aria-expanded="${live}">Start exercise</button></div>${live?exLive(e,i,exRun.drop?' drop':''):''}`;
+}
+/* the ring: text around the edge, the time in the middle; kept turning across re-renders */
+function exRingSpec(){
+  const r=exRun,e=st.workout.exercises[r.i],sets=Math.max(1,Number(e.sets)||1);
+  if(r.phase==='count'){const n=Math.max(1,Math.ceil((r.until-Date.now())/1000));return{text:String(n).repeat(8),spinDuration:6,big:String(n),small:'Get ready'}}
+  if(r.phase==='rest')return{text:'REST • BREATHE • ',spinDuration:30,direction:'counterclockwise',big:fmt((r.until-Date.now())/1000),small:'rest'};
+  if(r.phase==='done')return{text:'DONE • NICE WORK • ',spinDuration:12,big:'✓',small:'finished'};
+  const hold=holdSecs(e.reps),el=(Date.now()-r.t0)/1000;
+  return{text:`SET ${r.set} OF ${sets} • ${e.name.toUpperCase().slice(0,22)} • `,spinDuration:20,big:hold?(hold-el>0?fmt(hold-el):'Time!'):fmt(el),small:hold?'hold':'time'};
+}
+function exMount(){
+  const host=$('#exring'),v=$('#exvid');
+  const lv=$('.exlive');if(lv&&exRun&&exRun.drop)requestAnimationFrame(()=>lv.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+  if(v&&exCam&&v.srcObject!==exCam){v.srcObject=exCam;v.play&&v.play().catch(()=>{})}
+  if(exRing){exAngle=exRing.angle;exRing.destroy();exRing=null}
+  if(!host||!exRun||!window.CircularText)return;
+  const sp=exRingSpec(),c=document.createElement('div');c.className='exclock';
+  c.innerHTML=`<span class="exbig" id="extime">${sp.big}</span><span class="exsmall" id="exsmall">${sp.small}</span>`;
+  const size=Math.min(260,Math.max(200,host.clientWidth||240));
+  exRing=CircularText(host,{text:sp.text,onHover:'goBonkers',direction:sp.direction||'clockwise',spinDuration:sp.spinDuration,size,fontSize:size>230?20:17,
+    draggable:true,hoverTilt:20,startAngle:-180,ring:true,ringColor:'color-mix(in srgb,var(--ac) 45%,transparent)',className:'exct',center:c,angle:exAngle});
+}
+function exTick(){
+  const r=exRun;if(!r||!exRing)return;
+  if((r.phase==='count'||r.phase==='rest')&&Date.now()>=r.until){
+    if(r.phase==='count'){r.phase='work';r.t0=Date.now();navigator.vibrate&&navigator.vibrate(120)}else exNextSet();
+    r.drop=false;render();return}
+  const sp=exRingSpec();exRing.update({text:sp.text,spinDuration:sp.spinDuration,direction:sp.direction||'clockwise'});
+  const t=$('#extime');if(t&&t.textContent!==sp.big)t.textContent=sp.big;
+  if(r.phase==='work'&&sp.big==='Time!'&&!r.buzzed){r.buzzed=true;navigator.vibrate&&navigator.vibrate([200,100,200])}
+}
+function exRunTimer(){clearInterval(exRunT);exRunT=setInterval(exTick,200)}
+async function exCamOn(){
+  const r=exRun;if(!r)return;
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NotSupported'};
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
+    if(exRun!==r){s.getTracks().forEach(t=>t.stop());return}
+    exCam=s;r.phase='ready';r.camErr='';
+  }catch(err){
+    r.camErr=err&&err.name==='NotAllowedError'?'Camera access was blocked. You can allow it in your browser’s site settings, or start without it.':
+      'The camera isn’t available here. You can start without it.';
+  }
+  r.drop=r.phase==='ready';render();r.drop=false;
 }
 function exNextSet(){
-  const r=exRun;if(!r)return;clearInterval(exRunT);r.phase='work';navigator.vibrate&&navigator.vibrate(200);render();
+  const r=exRun;if(!r)return;r.phase='work';r.t0=Date.now();r.buzzed=false;navigator.vibrate&&navigator.vibrate(200);
 }
 function exFinishSet(){
   const r=exRun;if(!r)return;const e=st.workout.exercises[r.i],sets=Math.max(1,Number(e.sets)||1);
   if(r.set>=sets){r.phase='done';render();return}
-  r.set++;r.phase='rest';r.left=restSecs(e.rest);render();
-  clearInterval(exRunT);exRunT=setInterval(()=>{if(!exRun||exRun.phase!=='rest'){clearInterval(exRunT);return}
-    exRun.left--;const el=$('#exrest');if(el)el.textContent=exRun.left+'s';if(exRun.left<=0)exNextSet()},1000);
+  r.set++;r.phase='rest';r.until=Date.now()+restSecs(e.rest)*1000;render();
 }
 function restTimer(){clearInterval(rtI);let n=60;const el=$('#rt');el.textContent=n;rtI=setInterval(()=>{n--;if(!$('#rt')){clearInterval(rtI);return}$('#rt').textContent=n>0?n:'Go!';if(n<=0){clearInterval(rtI);navigator.vibrate&&navigator.vibrate(200)}},1000)}
 function exForm(i){
@@ -634,9 +720,13 @@ document.addEventListener('click',e=>{
     case'exform':exForm(+d.i);break;
     case'exopen':{const i=+d.i;if(exOpen===i){exOpen=-1}else{exOpen=i;exDrop=true}if(exRun&&exRun.i!==exOpen)exStop();render();exDrop=false;break}
     case'extut':{const ex=st.workout&&st.workout.exercises[+d.i];if(ex)PulseTutorial.open(ex.name);break}
-    case'exstart':exStop();exRun={i:+d.i,set:1,phase:'work',left:0};render();break;
+    case'exstart':{const i=+d.i;if(exRun&&exRun.i===i){exStop();render();break}exStop();exRun={i,set:1,phase:'cam',drop:true};render();exRun.drop=false;break}
+    case'excamyes':exCamOn();break;
+    case'excamno':if(exRun){exRun.phase='ready';exRun.drop=true;render();exRun.drop=false}break;
+    case'exgo':if(exRun){exRun.phase='count';exRun.until=Date.now()+3000;render();exRunTimer()}break;
     case'exset':exFinishSet();break;
-    case'exskip':exNextSet();break;
+    case'exskip':exNextSet();render();break;
+    case'exend':exStop();render();break;
     case'exnext':{const i=exRun?exRun.i+1:exOpen+1;exStop();exOpen=i;exDrop=true;render();exDrop=false;break}
     case'rest':restTimer();break;
     case'ptog':{const x=st.dayPlan&&st.dayPlan.items[+d.i];if(x){x.done=!x.done;save();render()}break}
@@ -1269,6 +1359,8 @@ nav();render();
 const boot=()=>{try{startIntro()}catch(e){document.body.classList.remove('in');try{startSurvey()}catch(e2){document.body.classList.remove('sv')}}};
 Promise.race([loadLibs(),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(boot);
 </script>
+<link rel="stylesheet" href="/circular-text.css">
+<script src="/circular-text.js" defer></script>
 <script src="/tutorial-moves.js" defer></script>
 <script src="/tutorial.js" defer></script>
 </body>
