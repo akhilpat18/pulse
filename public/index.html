@@ -449,9 +449,23 @@ function vCoach(){
   <div class="composer"><button class="btn ghost" data-act="formcheck" aria-label="Check my form with camera" style="padding:0 16px">Form check</button><input type="text" id="cin" placeholder="Message your coach" aria-label="Message"><button class="btn" data-act="send">Send</button></div>
   <div class="row wrap">${st.chatLog&&st.chatLog.length?'<button class="chip sm" data-act="past">Past chats</button>':''}${st.chat.length?'<button class="chip sm" data-act="clear">Clear chat</button>':''}<button class="chip sm" data-act="resurvey">Retake survey</button></div>`;
 }
+/* the coach's memory: what was said on earlier days, newest first, trimmed to fit the request */
+const CANNED=/^(Hi\b.*How do you feel today|Ok\b.*should I make a plan for your day|Plan updated\.|I couldn’t|Your coach|The coach|Too many|Daily limit)/;
+function memory(max=4000){
+  const log=(st.chatLog||[]).slice().reverse(),out=[];let n=0;
+  const cut=(t,k)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>k?t.slice(0,k-1)+'…':t};
+  for(const day of log){
+    const lines=day.m.filter(m=>m&&m.c&&!(m.r!=='user'&&CANNED.test(m.c))).map(m=>m.r==='user'?`User: ${cut(m.c,220)}`:`Coach: ${cut(m.c,160)}`);
+    if(!lines.length)continue;
+    const block=`${dayName(day.d)} (${day.d}):\n${lines.join('\n')}`;
+    if(n+block.length>max){if(!out.length)out.push(block.slice(0,max));break}
+    out.push(block);n+=block.length;
+  }
+  return out.length?`\n\nEarlier chats with this user (newest first). Remember them: follow up naturally where it helps (soreness, injuries, goals, preferences, what worked), keep advice consistent, and don't recite them back word for word:\n${out.join('\n\n')}`:'';
+}
 function ctx(){
   const last=st.posture[st.posture.length-1];
-  return `You are Pulse, a warm, direct fitness coach in a mobile app. Keep replies under 120 words, practical, no markdown headings. User name: ${st.name||'unknown'}. Coaching style: ${st.style} (match this tone). Trains ${st.days} days/week, prefers ${st.tod||'any time'}${st.sleep?`, usually goes to sleep at ${st.sleep}`:''}. Avoid/modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None').join(', ')||'nothing'}. Diet: ${st.diet||'no rules'}. User profile: wants=${(st.wants||[]).join('/')}, goal=${st.goal}, level=${st.level}, equipment=${st.equip}. Today: ${Math.round(sum('kcal'))}/${st.kcal} kcal${last?`, last posture score ${last.score}`:''}. ${st.checkin&&st.checkin.d===today()?` Today's check-in, in the user's own words: "${st.checkin.t.slice(0,300)}". Account for it (soreness, pain, energy) in anything you suggest.`:''} You are not a doctor; suggest a professional for pain or injury.`;
+  return `You are Pulse, a warm, direct fitness coach in a mobile app. Keep replies under 120 words, practical, no markdown headings. User name: ${st.name||'unknown'}. Coaching style: ${st.style} (match this tone). Trains ${st.days} days/week, prefers ${st.tod||'any time'}${st.sleep?`, usually goes to sleep at ${st.sleep}`:''}. Avoid/modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None').join(', ')||'nothing'}. Diet: ${st.diet||'no rules'}. User profile: wants=${(st.wants||[]).join('/')}, goal=${st.goal}, level=${st.level}, equipment=${st.equip}. Today: ${Math.round(sum('kcal'))}/${st.kcal} kcal${last?`, last posture score ${last.score}`:''}. ${st.checkin&&st.checkin.d===today()?` Today's check-in, in the user's own words: "${st.checkin.t.slice(0,300)}". Account for it (soreness, pain, energy) in anything you suggest.`:''} You are not a doctor; suggest a professional for pain or injury.${memory()}`;
 }
 async function send(text,img,label){past=null;
   if(busy)return;text=(text||'').trim();if(!text&&!img)return;
