@@ -388,11 +388,22 @@ const IC={coach:'<path d="M4 5h16v11H9l-5 4z"/>',train:'<path d="M3 9v6M6 6v12M1
 const TABS=[['coach','Coach'],['habits','Plan'],['train','Train'],['fuel','Fuel']];
 let tab='coach';
 function nav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('')}
-function go(t){tab=t;nav();render();scrollTo(0,0);try{if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.from('#main>*',{opacity:0,y:14,duration:.4,stagger:.05,clearProps:'all'})}catch(e){}}
+function go(t){tab=t;past=null;nav();render();scrollTo(0,0);try{if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.from('#main>*',{opacity:0,y:14,duration:.4,stagger:.05,clearProps:'all'})}catch(e){}}
 const dayMeals=()=>st.meals[today()]||[];
 const sum=k=>dayMeals().reduce((a,m)=>a+(+m[k]||0),0);
 function streak(h){let n=0,o=h.d[dayKey(0)]?0:1;while(h.d[dayKey(o)]){n++;o++}return n}
 
+/* a new day starts with an empty chat; earlier days are kept in st.chatLog ("Past chats") */
+function rollChat(){
+  const d=today();
+  if(!st.chatDay)st.chatDay=st.chat.length&&st.hello&&st.hello<d?st.hello:d;
+  if(st.chatDay===d)return false;
+  const old=st.chat.filter(m=>m&&m.c&&m.c!=='…');
+  if(old.length){st.chatLog=Array.isArray(st.chatLog)?st.chatLog:[];
+    const same=st.chatLog.find(x=>x.d===st.chatDay);if(same)same.m=same.m.concat(old);else st.chatLog.push({d:st.chatDay,m:old});
+    st.chatLog.sort((a,b)=>a.d<b.d?-1:1);if(st.chatLog.length>120)st.chatLog=st.chatLog.slice(-120)}
+  st.chat=[];st.chatDay=d;st.offer=false;st.planChip=false;st.helloWait=false;save();return true;
+}
 function dailyHello(){
   if(!st.survey||st.hello===today())return;
   st.hello=today();st.helloWait=true;
@@ -401,6 +412,7 @@ function dailyHello(){
   save();
 }
 function render(){
+  if(!busy)rollChat();
   if(tab==='coach'&&!busy)dailyHello();
   const v={coach:vCoach,train:vTrain,fuel:vFuel,habits:vHabits}[tab]();
   $('#main').innerHTML=v;
@@ -408,7 +420,23 @@ function render(){
 }
 function scrollLog(){const l=$('#log');if(l&&st.chat.length)l.lastElementChild.scrollIntoView({block:'end'})}
 
+let past=null; // null, 'list', or the date being read
+const dayName=d=>{const x=new Date(d+'T12:00');const y=dayKey(1);return d===y?'Yesterday':x.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:x.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
+function vPast(){
+  const log=(st.chatLog||[]).slice().reverse();
+  if(past!=='list'){const day=log.find(x=>x.d===past);
+    return `<div class="row wrap"><button class="chip sm" data-act="pastlist">← All past chats</button><button class="chip sm" data-act="pastclose">Back to today</button></div>
+    <h1 style="margin-top:12px">${esc(dayName(past))}</h1><p class="dim">Your chat with the coach from this day.</p>
+    <div class="log">${day?day.m.map(m=>`<div class="b ${m.r==='user'?'user':'assistant'}">${esc(m.c)}</div>`).join(''):'<p class="dim">This chat is no longer saved.</p>'}</div>
+    <button class="chip sm" data-act="pastclose">Back to today</button>`}
+  return `<div class="row wrap"><button class="chip sm" data-act="pastclose">← Back to today</button></div>
+  <h1 style="margin-top:12px">Past chats</h1><p class="dim">Each day starts with a fresh chat. Your earlier chats are kept here on this device.</p>
+  ${log.length?`<div class="card" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">${log.map(x=>{const first=(x.m.find(m=>m.r==='user')||x.m[0]||{c:''}).c;
+    return `<button class="chip" data-act="pastday" data-d="${x.d}" style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;border-radius:14px;padding:10px 14px"><b>${esc(dayName(x.d))}</b><span class="dim sm">${x.m.length} messages · ${esc(first.slice(0,70))}${first.length>70?'…':''}</span></button>`}).join('')}</div>`
+    :'<p class="dim" style="margin-top:12px">No past chats yet. Tomorrow, today’s chat will be here.</p>'}`;
+}
 function vCoach(){
+  if(past)return vPast();
   const hi=new Date().getHours();const g=hi<12?'Morning':hi<18?'Afternoon':'Evening';
   const dp=st.dayPlan&&st.dayPlan.d===today()?st.dayPlan:null;
   return `<p class="dim sm">${g}${st.name?', '+esc(st.name):''}. ${dp?`${dp.items.filter(x=>x.done).length}/${dp.items.length} plan steps done · `:''}${Math.round(sum('kcal'))} kcal logged</p>
@@ -419,13 +447,13 @@ function vCoach(){
   ${st.offer&&st.chat.length&&st.chat[st.chat.length-1].r==='assistant'?`<div class="row wrap" style="margin-top:8px"><button class="chip" data-q="Yes, make a plan for my day">Yes, make a plan</button><button class="chip" data-q="Not now, thanks">Not now</button></div>`:''}
   ${st.planChip&&st.chat.length&&st.chat[st.chat.length-1].r==='assistant'?'<div class="row wrap" style="margin-top:8px"><button class="chip" data-tab="habits">Open my plan</button>'+(st.workout&&st.workout.fromPlan===today()?'<button class="chip" data-tab="train">Open my workout</button>':'')+'</div>':''}
   <div class="composer"><button class="btn ghost" data-act="formcheck" aria-label="Check my form with camera" style="padding:0 16px">Form check</button><input type="text" id="cin" placeholder="Message your coach" aria-label="Message"><button class="btn" data-act="send">Send</button></div>
-  <div class="row wrap">${st.chat.length?'<button class="chip sm" data-act="clear">Clear chat</button>':''}<button class="chip sm" data-act="resurvey">Retake survey</button></div>`;
+  <div class="row wrap">${st.chatLog&&st.chatLog.length?'<button class="chip sm" data-act="past">Past chats</button>':''}${st.chat.length?'<button class="chip sm" data-act="clear">Clear chat</button>':''}<button class="chip sm" data-act="resurvey">Retake survey</button></div>`;
 }
 function ctx(){
   const last=st.posture[st.posture.length-1];
   return `You are Pulse, a warm, direct fitness coach in a mobile app. Keep replies under 120 words, practical, no markdown headings. User name: ${st.name||'unknown'}. Coaching style: ${st.style} (match this tone). Trains ${st.days} days/week, prefers ${st.tod||'any time'}${st.sleep?`, usually goes to sleep at ${st.sleep}`:''}. Avoid/modify for: ${[...(st.limits||[]),...(st.pain||[])].filter(x=>x!=='None').join(', ')||'nothing'}. Diet: ${st.diet||'no rules'}. User profile: wants=${(st.wants||[]).join('/')}, goal=${st.goal}, level=${st.level}, equipment=${st.equip}. Today: ${Math.round(sum('kcal'))}/${st.kcal} kcal${last?`, last posture score ${last.score}`:''}. ${st.checkin&&st.checkin.d===today()?` Today's check-in, in the user's own words: "${st.checkin.t.slice(0,300)}". Account for it (soreness, pain, energy) in anything you suggest.`:''} You are not a doctor; suggest a professional for pain or injury.`;
 }
-async function send(text,img,label){
+async function send(text,img,label){past=null;
   if(busy)return;text=(text||'').trim();if(!text&&!img)return;
   if(st.helloWait&&!img&&text){
     /* answer to the daily check-in: keep it as today's context, then offer to plan the day */
@@ -573,6 +601,7 @@ function vHabits(){
 }
 
 /* ---------- Events ---------- */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&st.chatDay&&st.chatDay!==today())render()});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   const d=t.dataset;
@@ -582,6 +611,9 @@ document.addEventListener('click',e=>{
   switch(d.act){
     case'send':{const i=$('#cin');const v=i.value;i.value='';send(v);break}
     case'clear':st.chat=[];save();render();break;
+    case'past':case'pastlist':past='list';render();scrollTo(0,0);break;
+    case'pastday':past=d.d;render();scrollTo(0,0);break;
+    case'pastclose':past=null;render();break;
     case'resurvey':startSurvey();break;
     case'formcheck':formCheck('',b=>send('Check my form from this frame.',b,'📷 Form check'));break;
     case'gen':gen();break;
