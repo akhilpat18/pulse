@@ -439,11 +439,12 @@ function rollChat(){
     st.chatLog.sort((a,b)=>a.d<b.d?-1:1);if(st.chatLog.length>120)st.chatLog=st.chatLog.slice(-120)}
   st.chat=[];st.chatDay=d;st.offer=false;st.planChip=false;st.helloWait=false;save();return true;
 }
+/* the daily check-in: asked once a day until it is answered, also right after the survey's welcome */
 function dailyHello(){
-  if(!st.survey||st.hello===today())return;
+  if(!st.survey||(st.checkin&&st.checkin.d===today())||(st.helloWait&&st.hello===today()))return;
   st.hello=today();st.helloWait=true;
   const n=(st.name||'').trim();
-  st.chat.push({r:'assistant',c:`Hi${n?' '+n:''}! How do you feel today. Is there any soreness or pain in your body?`});
+  st.chat.push({r:'assistant',c:`Hi${n?' '+n:''}! How are you feeling today? Is there any soreness or pain in your body?`});
   save();
 }
 function render(){
